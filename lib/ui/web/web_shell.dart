@@ -105,7 +105,7 @@ class _ToolPage extends StatelessWidget {
           ]),
         ),
       ),
-      Expanded(child: child),
+      Expanded(child: Reveal(child: child)),
     ]);
   }
 }

@@ -40,6 +40,51 @@ extension WebText on ThemeData {
       .copyWith(color: colorScheme.primary, fontWeight: FontWeight.w700, letterSpacing: 1.4);
 }
 
+/// Fades [child] in and lifts it into place when it is first built. Sections and grid rows are
+/// built as they scroll into view, so they appear as the reader reaches them. Once shown they are
+/// kept, so scrolling back up doesn't play the animation again.
+class Reveal extends StatefulWidget {
+  const Reveal({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<Reveal> createState() => _RevealState();
+}
+
+class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  late final _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 500));
+  late final _curve = CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic);
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
+    return AnimatedBuilder(
+      animation: _curve,
+      builder: (context, child) => Opacity(
+        opacity: _curve.value,
+        child: Transform.translate(offset: Offset(0, 24 * (1 - _curve.value)), child: child),
+      ),
+      child: widget.child,
+    );
+  }
+}
+
 /// Content centred at most [maxWidth] wide, with [webGutter] at the sides on smaller windows.
 class WebContainer extends StatelessWidget {
   const WebContainer({super.key, required this.child, this.maxWidth = webMaxWidth});
@@ -79,20 +124,22 @@ class WebPage extends StatelessWidget {
   Widget build(BuildContext context) => CustomScrollView(
         primary: true,
         slivers: [
-          SliverList.list(children: sections),
+          SliverList.list(children: [for (final section in sections) Reveal(child: section)]),
           if (grid.isNotEmpty)
             SliverLayoutBuilder(builder: (context, constraints) {
               final width = math.min(constraints.crossAxisExtent - 2 * webGutter, webMaxWidth);
               final columns = webColumns(width, minCard: gridMinCard, max: gridMaxColumns);
               return SliverList.builder(
                 itemCount: (grid.length / columns).ceil(),
-                itemBuilder: (context, row) => WebContainer(
-                  child: Padding(
-                    padding: EdgeInsets.only(top: row == 0 ? 0 : gridGap),
-                    child: TileGrid(
-                      columns: columns,
-                      spacing: gridGap,
-                      children: grid.sublist(row * columns, math.min(grid.length, (row + 1) * columns)),
+                itemBuilder: (context, row) => Reveal(
+                  child: WebContainer(
+                    child: Padding(
+                      padding: EdgeInsets.only(top: row == 0 ? 0 : gridGap),
+                      child: TileGrid(
+                        columns: columns,
+                        spacing: gridGap,
+                        children: grid.sublist(row * columns, math.min(grid.length, (row + 1) * columns)),
+                      ),
                     ),
                   ),
                 ),

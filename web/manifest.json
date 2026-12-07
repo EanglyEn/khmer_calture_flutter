@@ -1,12 +1,12 @@
 {
-    "name": "khmer_calture",
-    "short_name": "khmer_calture",
+    "name": "Khmer Culture",
+    "short_name": "Khmer Culture",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#4A0B10",
     "theme_color": "#805D00",
     "description": "Khmer Culture Explorer: Cambodia's heritage in English and Khmer.",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
