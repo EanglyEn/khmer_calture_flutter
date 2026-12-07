@@ -362,17 +362,26 @@ class ItemPhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final artwork = CategoryArtwork(category: item.category, watermarkSize: fallbackIconSize);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
     return Stack(fit: StackFit.expand, children: [
-      CachedNetworkImage(
-        imageUrl: item.imageUrl,
-        fit: BoxFit.cover,
-        fadeInDuration: const Duration(milliseconds: 250),
-        placeholder: (_, _) => artwork,
-        errorWidget: (_, _, _) => artwork,
-      ),
+      LayoutBuilder(builder: (context, constraints) {
+        // Decoded only as large as shown, in a few fixed sizes so they share the image cache.
+        final needed = constraints.biggest.longestSide * dpr;
+        final decodeWidth = _decodeSizes.firstWhere((w) => w >= needed, orElse: () => _decodeSizes.last);
+        return CachedNetworkImage(
+          imageUrl: item.imageUrl,
+          fit: BoxFit.cover,
+          memCacheWidth: needed.isFinite ? decodeWidth : null,
+          fadeInDuration: const Duration(milliseconds: 250),
+          placeholder: (_, _) => artwork,
+          errorWidget: (_, _, _) => artwork,
+        );
+      }),
       ?overlay,
     ]);
   }
+
+  static const _decodeSizes = [256, 512, 960];
 }
 
 // ---------------------------------------------------------------------------------------------

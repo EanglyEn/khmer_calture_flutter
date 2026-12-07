@@ -63,7 +63,7 @@ class _WebExplorePageState extends State<WebExplorePage> {
             SearchMatcher.matches(i, query))
         .toList();
 
-    return WebPage(children: [
+    return WebPage(sections: [
       WebPageHeader(
         eyebrow: s.exploreSubtitle,
         title: _category?.localName(context) ?? s.exploreTitle,
@@ -136,11 +136,11 @@ class _WebExplorePageState extends State<WebExplorePage> {
                 actionLabel: s.clearFilters,
                 onAction: _clearFilters,
               ),
-            )
-          else
-            WebGrid(children: [for (final item in filtered) WebItemCard(key: ValueKey(item.id), item: item)]),
+            ),
         ]),
       ),
+    ], grid: [
+      for (final item in filtered) WebItemCard(key: ValueKey(item.id), item: item),
     ]);
   }
 }
@@ -171,7 +171,7 @@ class _WebFestivalsPageState extends State<WebFestivalsPage> {
           Season.lunar => s.seasonLunar,
         };
 
-    return WebPage(children: [
+    return WebPage(sections: [
       WebPageHeader(eyebrow: s.festivalsSubtitle, title: s.festivalsTitle, intro: s.festivalsIntro),
       WebContainer(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -193,19 +193,11 @@ class _WebFestivalsPageState extends State<WebFestivalsPage> {
                 actionLabel: s.showAll,
                 onAction: () => setState(() => _season = Season.all),
               ),
-            )
-          else
-            WebGrid(
-              minCard: 380,
-              maxColumns: 2,
-              gap: 24,
-              children: [
-                for (final f in festivals)
-                  FestivalCard(key: ValueKey(f.id), item: f, isNext: f.id == next?.id, isSelected: false),
-              ],
             ),
         ]),
       ),
+    ], gridMinCard: 380, gridMaxColumns: 2, gridGap: 24, grid: [
+      for (final f in festivals) FestivalCard(key: ValueKey(f.id), item: f, isNext: f.id == next?.id, isSelected: false),
     ]);
   }
 }
@@ -223,40 +215,39 @@ class WebWishlistPage extends StatelessWidget {
     final items = state.items.where((i) => state.wishlistIds.contains(i.id)).toList()
       ..sort((a, b) => a.title.compareTo(b.title));
 
-    return WebPage(children: [
+    return WebPage(sections: [
       WebPageHeader(
         eyebrow: s.wishlistSubtitle,
         title: s.wishlistTitle,
         intro: items.isEmpty ? null : s.itemCount(items.length),
       ),
-      WebContainer(
-        child: items.isEmpty
-            ? Center(
-                child: EmptyState(
-                  icon: Icons.favorite_border_rounded,
-                  title: s.wishlistEmptyTitle,
-                  message: s.wishlistEmptyMessage,
-                  actionLabel: s.startExploring,
-                  onAction: () => nav.selectTab(TopLevelTab.explore),
-                ),
-              )
-            : WebGrid(children: [
-                for (final item in items)
-                  WebItemCard(
-                    key: ValueKey(item.id),
-                    item: item,
-                    badge: Padding(
-                      padding: const EdgeInsets.all(10),
-                      child: IconButton.filled(
-                        tooltip: s.removeNamedFromWishlist(item.localTitle(context)),
-                        style: IconButton.styleFrom(backgroundColor: t.colorScheme.surface.withValues(alpha: 0.9)),
-                        icon: Icon(Icons.favorite_rounded, color: t.colorScheme.primary),
-                        onPressed: () => state.toggleWishlist(item.id),
-                      ),
-                    ),
-                  ),
-              ]),
-      ),
+      if (items.isEmpty)
+        WebContainer(
+          child: Center(
+            child: EmptyState(
+              icon: Icons.favorite_border_rounded,
+              title: s.wishlistEmptyTitle,
+              message: s.wishlistEmptyMessage,
+              actionLabel: s.startExploring,
+              onAction: () => nav.selectTab(TopLevelTab.explore),
+            ),
+          ),
+        ),
+    ], grid: [
+      for (final item in items)
+        WebItemCard(
+          key: ValueKey(item.id),
+          item: item,
+          badge: Padding(
+            padding: const EdgeInsets.all(10),
+            child: IconButton.filled(
+              tooltip: s.removeNamedFromWishlist(item.localTitle(context)),
+              style: IconButton.styleFrom(backgroundColor: t.colorScheme.surface.withValues(alpha: 0.9)),
+              icon: Icon(Icons.favorite_rounded, color: t.colorScheme.primary),
+              onPressed: () => state.toggleWishlist(item.id),
+            ),
+          ),
+        ),
     ]);
   }
 }

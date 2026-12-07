@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -10,8 +12,6 @@ import '../components/layout.dart';
 import '../navigation.dart';
 import '../screens/about_screen.dart';
 import '../screens/settings_sheet.dart';
-
-// The website's look: plain backgrounds, large type, generous spacing, photo-led cards.
 
 /// Widest the website's content gets.
 const webMaxWidth = 1240.0;
@@ -58,15 +58,49 @@ class WebContainer extends StatelessWidget {
       );
 }
 
-/// A scrolling page: [children] then the footer.
+/// A scrolling page: [sections], then [grid] as a grid of cards, then the footer. The grid's rows
+/// are built as they scroll into view, so photos further down load only when needed.
 class WebPage extends StatelessWidget {
-  const WebPage({super.key, required this.children});
-  final List<Widget> children;
+  const WebPage({
+    super.key,
+    required this.sections,
+    this.grid = const [],
+    this.gridMinCard = 260,
+    this.gridMaxColumns = 4,
+    this.gridGap = 32,
+  });
+  final List<Widget> sections;
+  final List<Widget> grid;
+  final double gridMinCard;
+  final int gridMaxColumns;
+  final double gridGap;
 
   @override
-  Widget build(BuildContext context) => ListView(
+  Widget build(BuildContext context) => CustomScrollView(
         primary: true,
-        children: [...children, const SizedBox(height: webSectionGap), const WebFooter()],
+        slivers: [
+          SliverList.list(children: sections),
+          if (grid.isNotEmpty)
+            SliverLayoutBuilder(builder: (context, constraints) {
+              final width = math.min(constraints.crossAxisExtent - 2 * webGutter, webMaxWidth);
+              final columns = webColumns(width, minCard: gridMinCard, max: gridMaxColumns);
+              return SliverList.builder(
+                itemCount: (grid.length / columns).ceil(),
+                itemBuilder: (context, row) => WebContainer(
+                  child: Padding(
+                    padding: EdgeInsets.only(top: row == 0 ? 0 : gridGap),
+                    child: TileGrid(
+                      columns: columns,
+                      spacing: gridGap,
+                      children: grid.sublist(row * columns, math.min(grid.length, (row + 1) * columns)),
+                    ),
+                  ),
+                ),
+              );
+            }),
+          const SliverToBoxAdapter(child: SizedBox(height: webSectionGap)),
+          const SliverToBoxAdapter(child: WebFooter()),
+        ],
       );
 }
 
@@ -477,15 +511,8 @@ class WebFooter extends StatelessWidget {
           const SizedBox(height: 48),
           Divider(color: t.colorScheme.outlineVariant.withValues(alpha: 0.6)),
           const SizedBox(height: 20),
-          Row(children: [
-            Text('© ${DateTime.now().year} ${s.appName}', style: t.textTheme.bodySmall?.copyWith(color: muted)),
-            const Spacer(),
-            Flexible(
-              child: Text(s.mapDataCredit,
-                  style: t.textTheme.bodySmall?.copyWith(color: muted), textAlign: TextAlign.end, maxLines: 1,
-                  overflow: TextOverflow.ellipsis),
-            ),
-          ]),
+          // The map data credit is required by OpenStreetMap's licence.
+          Text(s.mapDataCredit, style: t.textTheme.bodySmall?.copyWith(color: muted)),
         ]),
       ),
     );

@@ -97,7 +97,6 @@ class AppShell extends StatelessWidget {
       final route = stack[i];
       final isList = route is ExploreRoute || route is FestivalsRoute || route is WishlistRoute;
       if (wide && isList) {
-        // Tablets: the list with its detail (or a placeholder) side by side.
         final next = i + 1 < stack.length ? stack[i + 1] : null;
         final detail = next is DetailRoute ? next : null;
         if (detail != null) i++;
@@ -146,7 +145,6 @@ class _TwoPane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
-      // The list keeps a comfortable phone width (a little more on big screens); the detail takes the rest.
       final listWidth = (constraints.maxWidth * 0.38).clamp(340.0, 480.0);
       return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SizedBox(width: listWidth, child: list),

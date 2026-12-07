@@ -65,13 +65,11 @@ class ShareCard {
 
     const photoRect = Rect.fromLTWH(0, 0, _width, _photoHeight);
     if (photo != null) {
-      // Cropped to fill the top part.
       final src = Size(photo.width.toDouble(), photo.height.toDouble());
       final fitted = applyBoxFit(BoxFit.cover, src, photoRect.size);
       final source = Alignment.center.inscribe(fitted.source, Offset.zero & src);
       canvas.drawImageRect(photo, source, photoRect, Paint()..filterQuality = FilterQuality.high);
     }
-    // Fade the photo into the dark panel underneath.
     canvas.drawRect(
       photoRect,
       Paint()

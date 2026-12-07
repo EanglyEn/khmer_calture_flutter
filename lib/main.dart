@@ -19,7 +19,6 @@ Future<void> main() async {
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final state = await AppState.load();
   final navigator = AppNavigator();
-  // A tapped festival reminder opens that festival's page.
   void openItem(String id) => navigator.openDetail(id, fromList: false);
   final launchItem = await FestivalReminders.init(openItem);
   if (launchItem != null) openItem(launchItem);

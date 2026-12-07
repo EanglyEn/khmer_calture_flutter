@@ -83,7 +83,6 @@ class _DetailScreenState extends State<DetailScreen> {
 
     final related = state.items.where((i) => i.category == item.category && i.id != item.id).toList()
       ..sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0));
-    // The photo fills the width; on big screens the text below stays a readable width, centred.
     final extra = centeredSidePadding(width, readingMaxWidth + 32, min: 0);
     final side = EdgeInsets.symmetric(horizontal: 16 + extra);
 

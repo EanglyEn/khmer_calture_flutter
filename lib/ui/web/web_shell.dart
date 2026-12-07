@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../data/app_state.dart';
 import '../../data/models.dart';
 import '../../l10n/localized.dart';
+import '../components/background.dart';
 import '../components/common.dart';
 import '../navigation.dart';
 import '../screens/about_screen.dart';
@@ -33,7 +32,6 @@ class WebShell extends StatelessWidget {
     void search() => nav.openExplore(focusSearch: true);
 
     return CallbackShortcuts(
-      // Ctrl+K (⌘K on a Mac) jumps to search, as on many websites.
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyK, control: true): search,
         const SingleActivator(LogicalKeyboardKey.keyK, meta: true): search,
@@ -43,12 +41,11 @@ class WebShell extends StatelessWidget {
         child: Material(
           color: Theme.of(context).colorScheme.surface,
           child: Stack(children: [
+            const Positioned.fill(child: KhmerBackground()),
+            // No fade between pages: two pages fading would share the primary scroll controller.
             Padding(
               padding: const EdgeInsets.only(top: _barHeight),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
-                child: KeyedSubtree(key: ObjectKey(route), child: _page(context, route)),
-              ),
+              child: KeyedSubtree(key: ObjectKey(route), child: _page(context, route)),
             ),
             const Positioned(top: 0, left: 0, right: 0, child: _TopBar()),
           ]),
@@ -137,66 +134,60 @@ class _TopBar extends StatelessWidget {
     ];
     final khmer = context.isKhmer;
 
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          height: _barHeight,
-          decoration: BoxDecoration(
-            color: t.colorScheme.surface.withValues(alpha: 0.86),
-            border: Border(bottom: BorderSide(color: t.colorScheme.outlineVariant.withValues(alpha: 0.5))),
-          ),
-          child: WebContainer(
-            child: Row(children: [
-              HoverBuilder(
-                semanticLabel: s.tabHome,
-                onTap: () => nav.selectTab(TopLevelTab.home),
-                builder: (_) => Row(mainAxisSize: MainAxisSize.min, children: [
-                  const AppLogo(size: 38),
-                  const SizedBox(width: 12),
-                  Text(s.appName, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                ]),
-              ),
-              const SizedBox(width: 32),
-              Expanded(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(children: [
-                    for (final (label, active, onTap) in links) _NavLink(label: label, active: active, onTap: onTap),
-                  ]),
-                ),
-              ),
-              const SizedBox(width: 16),
-              _SearchButton(onTap: () => nav.openExplore(focusSearch: true)),
-              const SizedBox(width: 8),
-              // Switches straight between the two languages.
-              TextButton(
-                onPressed: () => state.setLanguage(khmer ? AppLanguage.english : AppLanguage.khmer),
-                child: Text(khmer ? 'EN' : 'ខ្មែរ', style: const TextStyle(fontWeight: FontWeight.w700)),
-              ),
-              IconButton(
-                tooltip: s.tabWishlist,
-                isSelected: tab == TopLevelTab.wishlist && !onTool,
-                onPressed: () => nav.selectTab(TopLevelTab.wishlist),
-                icon: Badge(
-                  isLabelVisible: state.wishlistIds.isNotEmpty,
-                  label: Text('${state.wishlistIds.length}'),
-                  child: const Icon(Icons.favorite_border_rounded),
-                ),
-                selectedIcon: Badge(
-                  isLabelVisible: state.wishlistIds.isNotEmpty,
-                  label: Text('${state.wishlistIds.length}'),
-                  child: Icon(Icons.favorite_rounded, color: t.colorScheme.primary),
-                ),
-              ),
-              IconButton(
-                tooltip: s.settings,
-                onPressed: () => showSettingsSheet(context),
-                icon: const Icon(Icons.tune_rounded),
-              ),
+    return Container(
+      height: _barHeight,
+      decoration: BoxDecoration(
+        color: t.colorScheme.surface.withValues(alpha: 0.9),
+        border: Border(bottom: BorderSide(color: t.colorScheme.outlineVariant.withValues(alpha: 0.5))),
+      ),
+      child: WebContainer(
+        child: Row(children: [
+          HoverBuilder(
+            semanticLabel: s.tabHome,
+            onTap: () => nav.selectTab(TopLevelTab.home),
+            builder: (_) => Row(mainAxisSize: MainAxisSize.min, children: [
+              const AppLogo(size: 38),
+              const SizedBox(width: 12),
+              Text(s.appName, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             ]),
           ),
-        ),
+          const SizedBox(width: 32),
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: [
+                for (final (label, active, onTap) in links) _NavLink(label: label, active: active, onTap: onTap),
+              ]),
+            ),
+          ),
+          const SizedBox(width: 16),
+          _SearchButton(onTap: () => nav.openExplore(focusSearch: true)),
+          const SizedBox(width: 8),
+          TextButton(
+            onPressed: () => state.setLanguage(khmer ? AppLanguage.english : AppLanguage.khmer),
+            child: Text(khmer ? 'EN' : 'ខ្មែរ', style: const TextStyle(fontWeight: FontWeight.w700)),
+          ),
+          IconButton(
+            tooltip: s.tabWishlist,
+            isSelected: tab == TopLevelTab.wishlist && !onTool,
+            onPressed: () => nav.selectTab(TopLevelTab.wishlist),
+            icon: Badge(
+              isLabelVisible: state.wishlistIds.isNotEmpty,
+              label: Text('${state.wishlistIds.length}'),
+              child: const Icon(Icons.favorite_border_rounded),
+            ),
+            selectedIcon: Badge(
+              isLabelVisible: state.wishlistIds.isNotEmpty,
+              label: Text('${state.wishlistIds.length}'),
+              child: Icon(Icons.favorite_rounded, color: t.colorScheme.primary),
+            ),
+          ),
+          IconButton(
+            tooltip: s.settings,
+            onPressed: () => showSettingsSheet(context),
+            icon: const Icon(Icons.tune_rounded),
+          ),
+        ]),
       ),
     );
   }
@@ -228,7 +219,6 @@ class _NavLink extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            // Underline: full for the current page, growing in on hover.
             AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               height: 2.5,

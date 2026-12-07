@@ -35,7 +35,7 @@ class WebHomePage extends StatelessWidget {
     final factItem = withFacts.isEmpty ? null : withFacts[dayOfYear % withFacts.length];
     final factIndex = factItem == null ? 0 : dayOfYear % factItem.funFacts.length;
 
-    return WebPage(children: [
+    return WebPage(sections: [
       if (hero != null) _Hero(hero: hero, totalItems: items.length),
       if (featured.isNotEmpty) ...[
         const SizedBox(height: webSectionGap),
@@ -148,7 +148,6 @@ class _Hero extends StatelessWidget {
       height: height,
       child: Stack(fit: StackFit.expand, children: [
         ItemPhoto(item: hero, fallbackIconSize: 320),
-        // Dark on the left, where the text is, clearing to the right.
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(

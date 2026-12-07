@@ -29,7 +29,13 @@ class _AudioCardState extends State<AudioCard> {
   @override
   void initState() {
     super.initState();
-    _done = _player.onPlayerComplete.listen((_) => setState(() => _state = _PlayerState.paused));
+    _done = _player.onPlayerComplete.listen((_) {
+      if (mounted) setState(() => _state = _PlayerState.paused);
+    });
+  }
+
+  void _show(_PlayerState state) {
+    if (mounted) setState(() => _state = state);
   }
 
   @override
@@ -43,19 +49,27 @@ class _AudioCardState extends State<AudioCard> {
     switch (_state) {
       case _PlayerState.idle:
       case _PlayerState.error:
-        setState(() => _state = _PlayerState.loading);
+        _show(_PlayerState.loading);
         try {
           await _player.play(UrlSource(widget.url));
-          if (mounted) setState(() => _state = _PlayerState.playing);
+          _show(_PlayerState.playing);
         } catch (_) {
-          if (mounted) setState(() => _state = _PlayerState.error);
+          _show(_PlayerState.error);
         }
       case _PlayerState.playing:
-        await _player.pause();
-        setState(() => _state = _PlayerState.paused);
+        try {
+          await _player.pause();
+          _show(_PlayerState.paused);
+        } catch (_) {
+          _show(_PlayerState.error);
+        }
       case _PlayerState.paused:
-        await _player.resume();
-        setState(() => _state = _PlayerState.playing);
+        try {
+          await _player.resume();
+          _show(_PlayerState.playing);
+        } catch (_) {
+          _show(_PlayerState.error);
+        }
       case _PlayerState.loading:
         break;
     }

@@ -41,7 +41,7 @@ class _WebItemPageState extends State<WebItemPage> {
     final item = state.itemById(widget.itemId);
 
     if (item == null) {
-      return WebPage(children: [
+      return WebPage(sections: [
         const SizedBox(height: 80),
         Center(
           child: EmptyState(
@@ -59,14 +59,13 @@ class _WebItemPageState extends State<WebItemPage> {
       ..sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0));
     final inWishlist = state.wishlistIds.contains(item.id);
 
-    return WebPage(children: [
+    return WebPage(sections: [
       WebContainer(
         child: Padding(
           padding: const EdgeInsets.only(top: 32, bottom: 32),
           child: _Breadcrumb(item: item),
         ),
       ),
-      // Photo on the left; title, summary, actions and quick facts on the right.
       WebContainer(
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
@@ -128,7 +127,6 @@ class _WebItemPageState extends State<WebItemPage> {
           ),
         ]),
       ),
-      // The full text, at a comfortable reading width.
       WebContainer(
         maxWidth: 760,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -137,15 +135,17 @@ class _WebItemPageState extends State<WebItemPage> {
           const SizedBox(height: 16),
           Text(item.localDescription(context), style: t.webBody),
           const SizedBox(height: 40),
-          WebCard(
-            color: t.colorScheme.primaryContainer,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.whyItMatters,
-                  style: t.webCardTitle.copyWith(color: t.colorScheme.onPrimaryContainer)),
-              const SizedBox(height: 10),
-              Text(item.localSignificance(context),
-                  style: t.webBody.copyWith(color: t.colorScheme.onPrimaryContainer)),
-            ]),
+          SizedBox(
+            width: double.infinity,
+            child: WebCard(
+              color: t.colorScheme.primaryContainer,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(s.whyItMatters, style: t.webCardTitle.copyWith(color: t.colorScheme.onPrimaryContainer)),
+                const SizedBox(height: 10),
+                Text(item.localSignificance(context),
+                    style: t.webBody.copyWith(color: t.colorScheme.onPrimaryContainer)),
+              ]),
+            ),
           ),
           const SizedBox(height: 40),
           DetailsSection(details: item.localDetails(context)),

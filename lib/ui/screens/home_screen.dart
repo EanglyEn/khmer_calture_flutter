@@ -104,8 +104,6 @@ class _HomeScreenState extends State<HomeScreen> {
       value: lightIcons || dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Stack(children: [
         LayoutBuilder(builder: (context, constraints) {
-          // Phones: one column at the screen's edges. Big screens: content centred, at most
-          // contentMaxWidth wide, with categories and shortcuts in rows.
           final side = centeredSidePadding(constraints.maxWidth, contentMaxWidth, min: 20);
           final inner = constraints.maxWidth - 2 * side;
           final roomy = inner >= 720;
@@ -186,7 +184,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         for (final (i, card) in shortcuts.indexed) ...[if (i > 0) const SizedBox(height: 10), card],
                       ]),
               ),
-              // Big screens: the next festival and the fact of the day side by side.
               if (twoColumns && nextFestivalSection != null && factCard != null)
                 Padding(
                   padding: sides,
@@ -331,7 +328,6 @@ class _HomeHeader extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 36),
-            // On big screens the intro and search field keep a readable width.
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: _headerTextMaxWidth),
               child: Padding(

@@ -122,7 +122,6 @@ class _SettingsSheet extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 20),
-        // Version, privacy policy and credits for every photo.
         InkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: () {
