@@ -1,0 +1,346 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../data/app_state.dart';
+import '../../data/models.dart';
+import '../../l10n/localized.dart';
+import '../../l10n/strings.dart';
+import '../../reminders.dart';
+import '../../theme/theme.dart';
+import '../components/background.dart';
+import '../components/common.dart';
+import '../navigation.dart';
+
+/// Bottom sheet with style, colour theme, light/dark, text size, festival reminders and language.
+/// Changes apply right away.
+void showSettingsSheet(BuildContext context) {
+  final nav = context.read<AppNavigator>();
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    // Above the tab bar, which sits outside the screens' own navigator.
+    useRootNavigator: true,
+    builder: (_) => _SettingsSheet(onOpenAbout: () => nav.open(AboutRoute())),
+  );
+}
+
+class _SettingsSheet extends StatelessWidget {
+  const _SettingsSheet({required this.onOpenAbout});
+  final VoidCallback onOpenAbout;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final s = context.s;
+    final state = context.watch<AppState>();
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(s.settings, style: t.textTheme.headlineSmall),
+        const SizedBox(height: 24),
+        Text(s.appStyle, style: t.textTheme.titleMedium),
+        const SizedBox(height: 12),
+        // The styles share the width equally, so all of them are always in view.
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final (i, style) in AppStyle.values.indexed) ...[
+            if (i > 0) const SizedBox(width: 4),
+            Expanded(
+              child: _StyleOption(
+                style: style,
+                selected: style == state.appStyle,
+                onTap: () => state.setAppStyle(style),
+              ),
+            ),
+          ],
+        ]),
+        const SizedBox(height: 28),
+        Text(s.colorTheme, style: t.textTheme.titleMedium),
+        const SizedBox(height: 12),
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          for (final theme in ColorTheme.values)
+            _ThemeSwatch(theme: theme, selected: theme == state.colorTheme, onTap: () => state.setColorTheme(theme)),
+        ]),
+        const SizedBox(height: 28),
+        Text(s.appearance, style: t.textTheme.titleMedium),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<ThemeModeSetting>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: ThemeModeSetting.system, label: Text(s.themeModeSystem, maxLines: 1)),
+              ButtonSegment(value: ThemeModeSetting.light, label: Text(s.themeModeLight, maxLines: 1)),
+              ButtonSegment(value: ThemeModeSetting.dark, label: Text(s.themeModeDark, maxLines: 1)),
+            ],
+            selected: {state.themeMode},
+            onSelectionChanged: (v) => state.setThemeMode(v.first),
+          ),
+        ),
+        const SizedBox(height: 24),
+        Text(s.textSize, style: t.textTheme.titleMedium),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<TextSizeSetting>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: TextSizeSetting.normal, label: Text(s.textSizeNormal, maxLines: 1)),
+              ButtonSegment(value: TextSizeSetting.large, label: Text(s.textSizeLarge, maxLines: 1)),
+              ButtonSegment(value: TextSizeSetting.largest, label: Text(s.textSizeLargest, maxLines: 1)),
+            ],
+            selected: {state.textSize},
+            onSelectionChanged: (v) => state.setTextSize(v.first),
+          ),
+        ),
+        const SizedBox(height: 20),
+        _FestivalRemindersRow(state: state, s: s),
+        const SizedBox(height: 20),
+        Text(s.language, style: t.textTheme.titleMedium),
+        const SizedBox(height: 4),
+        RadioGroup<AppLanguage>(
+          groupValue: state.language,
+          onChanged: (v) {
+            if (v != null) _setLanguage(state, v);
+          },
+          child: Column(children: [
+            for (final lang in AppLanguage.values)
+              InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => _setLanguage(state, lang),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(children: [
+                    Radio<AppLanguage>(value: lang),
+                    const SizedBox(width: 12),
+                    // Each language is written in its own script so anyone can find theirs.
+                    Text(lang.nativeName ?? s.languageSystem, style: t.textTheme.bodyLarge),
+                  ]),
+                ),
+              ),
+          ]),
+        ),
+        const SizedBox(height: 20),
+        // Version, privacy policy and credits for every photo.
+        InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () {
+            Navigator.of(context).pop();
+            onOpenAbout();
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Row(children: [
+              Icon(Icons.info_rounded, color: t.colorScheme.primary),
+              const SizedBox(width: 12),
+              Expanded(child: Text(s.aboutTitle, style: t.textTheme.titleMedium)),
+              const Icon(Icons.keyboard_arrow_right_rounded),
+            ]),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Festival reminders on/off. Turning them on first asks for permission to show notifications;
+/// if the person says no, the switch stays off.
+class _FestivalRemindersRow extends StatelessWidget {
+  const _FestivalRemindersRow({required this.state, required this.s});
+  final AppState state;
+  final S s;
+
+  Future<void> _set(BuildContext context, bool on) async {
+    if (on) {
+      final granted = await FestivalReminders.requestPermission();
+      if (!granted) return;
+      state.setFestivalReminders(true);
+      await FestivalReminders.scheduleAll(state);
+    } else {
+      state.setFestivalReminders(false);
+      await FestivalReminders.cancelAll();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => _set(context, !state.festivalReminders),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(s.festivalReminders, style: t.textTheme.titleMedium),
+              Text(s.festivalRemindersDescription,
+                  style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+            ]),
+          ),
+          const SizedBox(width: 12),
+          Switch(value: state.festivalReminders, onChanged: (v) => _set(context, v)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Changes the language; scheduled reminders are written again in the new language.
+void _setLanguage(AppState state, AppLanguage language) {
+  if (language == state.language) return;
+  state.setLanguage(language);
+  if (state.festivalReminders) FestivalReminders.scheduleAll(state);
+}
+
+String _themeLabel(S s, ColorTheme theme) => switch (theme) {
+      ColorTheme.khmerGold => s.themeKhmerGold,
+      ColorTheme.silkRed => s.themeSilkRed,
+      ColorTheme.mekongBlue => s.themeMekongBlue,
+      ColorTheme.emeraldGreen => s.themeEmeraldGreen,
+    };
+
+String _styleLabel(S s, AppStyle style) => switch (style) {
+      AppStyle.angkorClassic => s.styleAngkorClassic,
+      AppStyle.royalSilk => s.styleRoyalSilk,
+      AppStyle.templeStone => s.styleTempleStone,
+      AppStyle.modernMinimal => s.styleModernMinimal,
+      AppStyle.liquidGlass => s.styleLiquidGlass,
+    };
+
+class _ThemeSwatch extends StatelessWidget {
+  const _ThemeSwatch({required this.theme, required this.selected, required this.onTap});
+  final ColorTheme theme;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: SizedBox(
+        width: 76,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Column(children: [
+            Container(
+              width: 52,
+              height: 52,
+              padding: EdgeInsets.all(selected ? 5 : 0),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: selected ? Border.all(color: t.colorScheme.onSurface, width: 3) : null,
+              ),
+              child: Container(
+                decoration: BoxDecoration(shape: BoxShape.circle, color: swatchColor(theme)),
+                child: selected ? const Icon(Icons.check_rounded, color: Colors.white) : null,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(_themeLabel(context.s, theme),
+                style: t.textTheme.labelMedium, textAlign: TextAlign.center, maxLines: 2),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// A small preview of a style: its background art and corner shape, with a mini card drawn the
+/// style's way, and the name in the style's title font.
+class _StyleOption extends StatelessWidget {
+  const _StyleOption({required this.style, required this.selected, required this.onTap});
+  final AppStyle style;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final scheme = t.colorScheme;
+    final spec = StyleSpec.of(style);
+    final previewRadius = BorderRadius.circular(spec.cornerMedium / 2);
+    final cardRadius = BorderRadius.circular(spec.cornerSmall / 2);
+    final miniColor = switch (spec.cardLook) {
+      CardLook.glass => scheme.surfaceContainerLow.withValues(alpha: 0.86),
+      CardLook.raised => scheme.surfaceContainerLowest,
+      CardLook.outlined => scheme.surface,
+      CardLook.flat => scheme.surfaceContainerHigh,
+      CardLook.liquid => scheme.surfaceContainerLowest.withValues(alpha: 0.55),
+    };
+    final BoxBorder? miniBorder = switch (spec.cardLook) {
+      CardLook.outlined => Border.all(color: scheme.outline.withValues(alpha: 0.6), width: 1.5),
+      CardLook.glass => Border.all(color: scheme.outlineVariant.withValues(alpha: 0.6)),
+      CardLook.liquid => const GradientBoxBorder(gradient: glassHighlight),
+      _ => null,
+    };
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Column(children: [
+          AspectRatio(
+            aspectRatio: 0.74,
+            child: Container(
+              foregroundDecoration: BoxDecoration(
+                borderRadius: previewRadius,
+                border: Border.all(
+                  color: selected ? scheme.primary : scheme.outlineVariant,
+                  width: selected ? 3 : 1,
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: previewRadius,
+                child: Stack(alignment: Alignment.center, children: [
+                  Positioned.fill(child: KhmerBackground(art: spec.background)),
+                  FractionallySizedBox(
+                    widthFactor: 0.7,
+                    child: AspectRatio(
+                      aspectRatio: 1.45,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: miniColor,
+                          borderRadius: cardRadius,
+                          border: miniBorder,
+                          boxShadow: spec.cardLook == CardLook.raised
+                              ? [BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 3, offset: const Offset(0, 1))]
+                              : null,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (selected)
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: Container(
+                        width: 18,
+                        height: 18,
+                        decoration: BoxDecoration(shape: BoxShape.circle, color: scheme.primary),
+                        child: Icon(Icons.check_rounded, size: 14, color: scheme.onPrimary),
+                      ),
+                    ),
+                ]),
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            _styleLabel(context.s, style),
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            style: t.textTheme.labelMedium?.copyWith(
+              fontFamily: spec.serifTitles ? serifFamily : null,
+              fontFamilyFallback: spec.serifTitles ? serifFallback : null,
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
