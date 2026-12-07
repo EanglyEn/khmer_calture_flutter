@@ -35,6 +35,13 @@ class MapRoute extends AppRoute {}
 
 class PhrasebookRoute extends AppRoute {}
 
+/// True if [a] and [b] show the same thing (same kind of screen, same item, same search).
+bool sameScreen(AppRoute a, AppRoute b) => switch ((a, b)) {
+      (DetailRoute a, DetailRoute b) => a.itemId == b.itemId,
+      (ExploreRoute a, ExploreRoute b) => a.category == b.category && a.query == b.query,
+      _ => a.runtimeType == b.runtimeType,
+    };
+
 /// The tabs in the bottom bar (phones) or navigation rail (tablets).
 enum TopLevelTab {
   home,
@@ -125,6 +132,26 @@ class AppNavigator extends ChangeNotifier {
     if (_stack.last.runtimeType == route.runtimeType) return;
     _stack.add(route);
     notifyListeners();
+  }
+
+  /// Shows [route] when the browser asks for it (an address typed or opened, Back or Forward).
+  /// A screen already on the stack is returned to, keeping its scroll and filters; a tab's screen
+  /// starts that tab afresh; anything else opens on top.
+  void goTo(AppRoute route) {
+    if (sameScreen(_stack.last, route)) return;
+    for (var i = _stack.length - 2; i >= 0; i--) {
+      if (sameScreen(_stack[i], route)) {
+        _stack.removeRange(i + 1, _stack.length);
+        notifyListeners();
+        return;
+      }
+    }
+    if (TopLevelTab.owning(route) != null) {
+      _resetTo(route);
+    } else {
+      _stack.add(route);
+      notifyListeners();
+    }
   }
 
   /// Returns false when already at the start (the system should then close the app).

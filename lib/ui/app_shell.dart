@@ -7,6 +7,7 @@ import '../l10n/localized.dart';
 import '../theme/theme.dart';
 import 'components/background.dart';
 import 'components/common.dart';
+import 'components/layout.dart';
 import 'navigation.dart';
 import 'screens/about_screen.dart';
 import 'screens/detail_screen.dart';
@@ -25,6 +26,7 @@ const wideLayoutMinWidth = 600.0;
 const _floatingBarMargin = 12.0;
 const _barHeight = 80.0;
 const _railWidth = 88.0;
+const _extendedRailWidth = 220.0;
 
 /// Space the tab bar covers at the bottom. Screens draw underneath it, so scrolling lists add it
 /// to their bottom padding to let their last item scroll clear of the bar.
@@ -49,7 +51,10 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nav = context.watch<AppNavigator>();
-    final wide = MediaQuery.sizeOf(context).width >= wideLayoutMinWidth;
+    final width = MediaQuery.sizeOf(context).width;
+    final wide = width >= wideLayoutMinWidth;
+    final extendedRail = width >= extendedRailMinWidth;
+    final railWidth = extendedRail ? _extendedRailWidth : _railWidth;
     final style = KhmerTheme.of(context).style;
     final insets = MediaQuery.paddingOf(context);
     final floating = style.floatingTabBar && !wide;
@@ -66,7 +71,7 @@ class AppShell extends StatelessWidget {
         value: bottomPadding,
         child: Stack(children: [
           Padding(
-            padding: EdgeInsets.only(left: wide ? _railWidth + insets.left : 0),
+            padding: EdgeInsets.only(left: wide ? railWidth + insets.left : 0),
             child: MediaQuery.removePadding(
               context: context,
               removeLeft: wide,
@@ -79,7 +84,7 @@ class AppShell extends StatelessWidget {
               ),
             ),
           ),
-          if (wide) _Rail(nav: nav) else _TabBar(nav: nav, floating: floating),
+          if (wide) _Rail(nav: nav, extended: extendedRail) else _TabBar(nav: nav, floating: floating),
         ]),
       ),
     );
@@ -141,8 +146,8 @@ class _TwoPane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
-      // The list keeps a comfortable phone width; the detail takes the rest.
-      final listWidth = (constraints.maxWidth * 0.4).clamp(340.0, 420.0);
+      // The list keeps a comfortable phone width (a little more on big screens); the detail takes the rest.
+      final listWidth = (constraints.maxWidth * 0.38).clamp(340.0, 480.0);
       return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SizedBox(width: listWidth, child: list),
         Expanded(child: AnimatedSwitcher(duration: const Duration(milliseconds: 200), child: detail)),
@@ -287,24 +292,45 @@ class _TabBar extends StatelessWidget {
 }
 
 class _Rail extends StatelessWidget {
-  const _Rail({required this.nav});
+  const _Rail({required this.nav, required this.extended});
   final AppNavigator nav;
+
+  /// Big screens: labels beside the icons, the app name by the logo, tabs from the top.
+  final bool extended;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final style = KhmerTheme.of(context).style;
+    final labelStyle = extended ? t.textTheme.labelLarge : t.textTheme.labelMedium;
     final rail = NavigationRail(
       minWidth: _railWidth,
+      extended: extended,
+      minExtendedWidth: _extendedRailWidth,
       backgroundColor: style.glassBars ? Colors.transparent : _barColor(context),
       selectedIndex: nav.currentTab.index,
       onDestinationSelected: (i) => nav.selectTab(TopLevelTab.values[i]),
-      labelType: NavigationRailLabelType.all,
-      groupAlignment: 0,
+      labelType: extended ? NavigationRailLabelType.none : NavigationRailLabelType.all,
+      groupAlignment: extended ? -1 : 0,
       indicatorColor: style.tabPill ? null : Colors.transparent,
       selectedIconTheme: style.tabPill ? null : IconThemeData(color: t.colorScheme.primary),
-      selectedLabelTextStyle: style.tabPill ? null : t.textTheme.labelMedium?.copyWith(color: t.colorScheme.primary),
-      leading: const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: AppLogo(size: 44)),
+      unselectedLabelTextStyle: extended ? labelStyle : null,
+      selectedLabelTextStyle: style.tabPill
+          ? (extended ? labelStyle?.copyWith(fontWeight: FontWeight.bold) : null)
+          : labelStyle?.copyWith(color: t.colorScheme.primary, fontWeight: extended ? FontWeight.bold : null),
+      leading: extended
+          ? Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 16, 24),
+              child: SizedBox(
+                width: _extendedRailWidth - 36,
+                child: Row(children: [
+                  const AppLogo(size: 44),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(context.s.appName, style: t.textTheme.titleMedium, maxLines: 2)),
+                ]),
+              ),
+            )
+          : const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: AppLogo(size: 44)),
       destinations: [
         for (final tab in TopLevelTab.values)
           NavigationRailDestination(

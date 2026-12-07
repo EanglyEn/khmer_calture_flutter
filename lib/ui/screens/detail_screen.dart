@@ -13,6 +13,7 @@ import '../../theme/theme.dart';
 import '../app_shell.dart';
 import '../components/audio_card.dart';
 import '../components/common.dart';
+import '../components/layout.dart';
 import '../navigation.dart';
 
 const _maxRelated = 6;
@@ -57,7 +58,10 @@ class _DetailScreenState extends State<DetailScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, constraints) => _build(context, constraints.maxWidth));
+
+  Widget _build(BuildContext context, double width) {
     final t = Theme.of(context);
     final s = context.s;
     final state = context.watch<AppState>();
@@ -79,7 +83,9 @@ class _DetailScreenState extends State<DetailScreen> {
 
     final related = state.items.where((i) => i.category == item.category && i.id != item.id).toList()
       ..sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0));
-    const side = EdgeInsets.symmetric(horizontal: 16);
+    // The photo fills the width; on big screens the text below stays a readable width, centred.
+    final extra = centeredSidePadding(width, readingMaxWidth + 32, min: 0);
+    final side = EdgeInsets.symmetric(horizontal: 16 + extra);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: !_heroScrolledAway || t.brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
@@ -91,10 +97,10 @@ class _DetailScreenState extends State<DetailScreen> {
             _Hero(item: item, isInWishlist: state.wishlistIds.contains(item.id), onBack: onBack),
             if (item.imageCredit != null)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-                child: _PhotoCreditLine(credit: item.imageCredit!),
+                padding: EdgeInsets.symmetric(horizontal: 20 + extra, vertical: 6),
+                child: PhotoCreditLine(credit: item.imageCredit!),
               ),
-            Padding(padding: side.copyWith(top: 10), child: _QuickFacts(item: item)),
+            Padding(padding: side.copyWith(top: 10), child: QuickFacts(item: item)),
             if (item.audioUrl != null)
               Padding(
                 padding: side.copyWith(top: 12),
@@ -102,13 +108,13 @@ class _DetailScreenState extends State<DetailScreen> {
               ),
             Padding(
               padding: side.copyWith(top: 12),
-              child: _LearnedButton(
+              child: LearnedButton(
                 learned: state.learnedIds.contains(item.id),
                 onPressed: () => state.toggleLearned(item.id),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+              padding: EdgeInsets.fromLTRB(20 + extra, 24, 20 + extra, 0),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(s.overview, style: t.textTheme.titleLarge),
                 const SizedBox(height: 8),
@@ -133,12 +139,12 @@ class _DetailScreenState extends State<DetailScreen> {
                 ),
               ),
             ),
-            Padding(padding: side.copyWith(top: 24), child: _DetailsSection(details: item.localDetails(context))),
+            Padding(padding: side.copyWith(top: 24), child: DetailsSection(details: item.localDetails(context))),
             if (item.funFacts.isNotEmpty)
-              Padding(padding: side.copyWith(top: 24), child: _FunFacts(facts: item.localFunFacts(context))),
+              Padding(padding: side.copyWith(top: 24), child: FunFacts(facts: item.localFunFacts(context))),
             if (item.tags.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+                padding: EdgeInsets.fromLTRB(20 + extra, 24, 20 + extra, 0),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(s.relatedTopics, style: t.textTheme.titleLarge),
                   const SizedBox(height: 8),
@@ -152,7 +158,7 @@ class _DetailScreenState extends State<DetailScreen> {
               SectionHeader(
                 title: s.moreLikeThis,
                 subtitle: item.category.localName(context),
-                padding: const EdgeInsets.fromLTRB(20, 28, 20, 8),
+                padding: EdgeInsets.fromLTRB(20 + extra, 28, 20 + extra, 8),
               ),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -292,8 +298,8 @@ class _HeroButton extends StatelessWidget {
 }
 
 /// "Photo: name · licence", linking to the photo's Wikimedia Commons page (required by CC licences).
-class _PhotoCreditLine extends StatelessWidget {
-  const _PhotoCreditLine({required this.credit});
+class PhotoCreditLine extends StatelessWidget {
+  const PhotoCreditLine({super.key, required this.credit});
   final PhotoCredit credit;
 
   @override
@@ -338,8 +344,8 @@ Future<void> openInMaps(CulturalLocation place) async {
   }
 }
 
-class _QuickFacts extends StatelessWidget {
-  const _QuickFacts({required this.item});
+class QuickFacts extends StatelessWidget {
+  const QuickFacts({super.key, required this.item});
   final CulturalItem item;
 
   @override
@@ -409,8 +415,8 @@ class _FactRow extends StatelessWidget {
 }
 
 /// "Mark as learned" / "Learned ✓": the user's own record of what they have studied.
-class _LearnedButton extends StatelessWidget {
-  const _LearnedButton({required this.learned, required this.onPressed});
+class LearnedButton extends StatelessWidget {
+  const LearnedButton({super.key, required this.learned, required this.onPressed});
   final bool learned;
   final VoidCallback onPressed;
 
@@ -501,8 +507,8 @@ class _Entry {
         ]),
     };
 
-class _DetailsSection extends StatelessWidget {
-  const _DetailsSection({required this.details});
+class DetailsSection extends StatelessWidget {
+  const DetailsSection({super.key, required this.details});
   final CategoryDetails details;
 
   @override
@@ -541,8 +547,8 @@ class _DetailsSection extends StatelessWidget {
   }
 }
 
-class _FunFacts extends StatelessWidget {
-  const _FunFacts({required this.facts});
+class FunFacts extends StatelessWidget {
+  const FunFacts({super.key, required this.facts});
   final List<String> facts;
 
   @override

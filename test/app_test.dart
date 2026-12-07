@@ -7,7 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<(AppState, AppNavigator)> pumpApp(WidgetTester tester,
-    [Map<String, Object> prefs = const {}, Size size = const Size(412, 900)]) async {
+    [Map<String, Object> prefs = const {}, Size size = const Size(412, 900), bool urlRouting = false]) async {
   // A phone-sized screen (tests default to 800×600, which gets the tablet layout).
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -17,7 +17,7 @@ Future<(AppState, AppNavigator)> pumpApp(WidgetTester tester,
   final nav = AppNavigator();
   await tester.pumpWidget(MultiProvider(
     providers: [ChangeNotifierProvider.value(value: state!), ChangeNotifierProvider.value(value: nav)],
-    child: const KhmerCultureApp(),
+    child: KhmerCultureApp(urlRouting: urlRouting),
   ));
   await tester.pump();
   return (state, nav);
@@ -60,6 +60,28 @@ void main() {
     expect(find.byType(TextField), findsOneWidget);
     expect(find.text('Overview'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('desktop screens use the extended rail and centred content without overflow', (tester) async {
+    for (final size in const [Size(1440, 900), Size(2560, 1440)]) {
+      final (_, nav) = await pumpApp(tester, const {}, size);
+      final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+      expect(rail.extended, isTrue, reason: '$size');
+      await tester.pumpAndSettle();
+      for (final route in [QuizRoute(), PhrasebookRoute(), AboutRoute()]) {
+        nav.open(route);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: '$route at $size');
+        nav.goBack();
+        await tester.pumpAndSettle();
+      }
+      nav.selectTab(TopLevelTab.festivals);
+      await tester.pumpAndSettle();
+      nav.openDetail('angkor_wat', fromList: false);
+      await tester.pumpAndSettle();
+      expect(find.text('Overview'), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'detail at $size');
+    }
   });
 
   testWidgets('every style and dark mode build Home without errors', (tester) async {

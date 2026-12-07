@@ -15,7 +15,10 @@ import '../navigation.dart';
 /// Every item with a known place, as pins on an OpenStreetMap map of Cambodia. Tapping a pin
 /// shows a small card for that item; tapping the card opens it.
 class MapScreen extends StatefulWidget {
-  const MapScreen({super.key});
+  const MapScreen({super.key, this.showTopBar = true});
+
+  /// False on the website, where the page has its own header and the browser has Back.
+  final bool showTopBar;
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -34,7 +37,8 @@ class _MapScreenState extends State<MapScreen> {
     final points = [for (final i in placed) LatLng(i.location!.latitude, i.location!.longitude)];
 
     return Column(children: [
-      ScreenTopBar(title: s.mapTitle, subtitle: s.mapSubtitle(placed.length), onBack: nav.goBack),
+      if (widget.showTopBar)
+        ScreenTopBar(title: s.mapTitle, subtitle: s.mapSubtitle(placed.length), onBack: nav.goBack),
       Expanded(
         child: ClipRect(
           child: Stack(children: [
@@ -86,9 +90,11 @@ class _MapScreenState extends State<MapScreen> {
               ),
             ),
             if (selected != null)
+              // Phones: across the bottom. Big screens: a card in the corner, so the map stays visible.
               Positioned(
                 left: 16,
-                right: 16,
+                right: MediaQuery.sizeOf(context).width >= wideLayoutMinWidth ? null : 16,
+                width: MediaQuery.sizeOf(context).width >= wideLayoutMinWidth ? 420 : null,
                 bottom: bottomListPadding(context, 16),
                 child: _SelectedPlace(item: selected, onTap: () => nav.openDetail(selected.id, fromList: false)),
               ),

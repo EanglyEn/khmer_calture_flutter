@@ -96,7 +96,7 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
                   padding: EdgeInsets.fromLTRB(16, 0, 16, bottomListPadding(context)),
                   itemCount: festivals.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (_, i) => _FestivalCard(
+                  itemBuilder: (_, i) => FestivalCard(
                     key: ValueKey(festivals[i].id),
                     item: festivals[i],
                     isNext: festivals[i].id == next?.id,
@@ -109,8 +109,8 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
   }
 }
 
-class _FestivalCard extends StatelessWidget {
-  const _FestivalCard({super.key, required this.item, required this.isNext, required this.isSelected});
+class FestivalCard extends StatelessWidget {
+  const FestivalCard({super.key, required this.item, required this.isNext, required this.isSelected});
   final CulturalItem item;
   final bool isNext;
   final bool isSelected;

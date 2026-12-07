@@ -74,7 +74,8 @@ const glassHighlight = LinearGradient(
 );
 
 /// A card drawn the current style's way: glassy, raised, outlined, flat or liquid glass.
-class StyledCard extends StatelessWidget {
+/// A tappable card shows the pointer cursor and, under a mouse, an accent edge and a lift.
+class StyledCard extends StatefulWidget {
   const StyledCard({
     super.key,
     required this.child,
@@ -101,14 +102,23 @@ class StyledCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   @override
+  State<StyledCard> createState() => _StyledCardState();
+}
+
+class _StyledCardState extends State<StyledCard> {
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
+    final StyledCard(:child, :onTap, :radius, :color, :borderColor, :borderWidth, :padding) = widget;
     final k = KhmerTheme.of(context);
     final scheme = Theme.of(context).colorScheme;
     final r = BorderRadius.circular(radius ?? k.style.cornerLarge);
     final look = k.style.cardLook;
+    final hovered = _hovered && onTap != null;
     BoxBorder? border;
     if (borderColor != null) {
-      border = Border.all(color: borderColor!, width: borderWidth);
+      border = Border.all(color: borderColor, width: borderWidth);
     } else if (look == CardLook.glass) {
       border = Border.all(color: scheme.outlineVariant.withValues(alpha: 0.45));
     } else if (look == CardLook.outlined) {
@@ -116,20 +126,34 @@ class StyledCard extends StatelessWidget {
     } else if (look == CardLook.liquid) {
       border = const GradientBoxBorder(gradient: glassHighlight);
     }
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 150),
       decoration: BoxDecoration(
         color: color ?? cardColor(context),
         borderRadius: r,
         border: border,
-        boxShadow: look == CardLook.raised
-            ? [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 6, offset: const Offset(0, 2))]
-            : null,
+        boxShadow: hovered
+            ? [BoxShadow(color: Colors.black.withValues(alpha: 0.16), blurRadius: 14, offset: const Offset(0, 4))]
+            : look == CardLook.raised
+                ? [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 6, offset: const Offset(0, 2))]
+                : null,
       ),
+      // Drawn over the card, so the accent edge doesn't move what's inside.
+      foregroundDecoration: hovered && borderColor == null
+          ? BoxDecoration(
+              borderRadius: r,
+              border: Border.all(color: scheme.primary.withValues(alpha: 0.6), width: 1.5),
+            )
+          : null,
       child: Material(
         type: MaterialType.transparency,
         borderRadius: r,
         clipBehavior: Clip.antiAlias,
-        child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
+        child: InkWell(
+          onTap: onTap,
+          onHover: (h) => setState(() => _hovered = h),
+          child: Padding(padding: padding, child: child),
+        ),
       ),
     );
   }

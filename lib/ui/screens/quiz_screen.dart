@@ -9,6 +9,7 @@ import '../../l10n/localized.dart';
 import '../../theme/theme.dart';
 import '../app_shell.dart';
 import '../components/common.dart';
+import '../components/layout.dart';
 import '../navigation.dart';
 
 enum QuestionType {
@@ -72,7 +73,10 @@ class QuizGenerator {
 
 /// A short quiz built from the items; the best score is saved.
 class QuizScreen extends StatefulWidget {
-  const QuizScreen({super.key});
+  const QuizScreen({super.key, this.showTopBar = true});
+
+  /// False on the website, where the page has its own header and the browser has Back.
+  final bool showTopBar;
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
@@ -124,25 +128,29 @@ class _QuizScreenState extends State<QuizScreen> {
     final s = context.s;
     final nav = context.read<AppNavigator>();
     return Column(children: [
-      ScreenTopBar(title: s.quizTitle, subtitle: s.quizSubtitle, onBack: nav.goBack),
+      if (widget.showTopBar) ScreenTopBar(title: s.quizTitle, subtitle: s.quizSubtitle, onBack: nav.goBack),
       Expanded(
         child: _finished
             ? _results(context)
             : _questions.isEmpty
                 ? const SizedBox()
-                : _question(context, _questions[_index]),
+                : CenteredSides(
+                    maxWidth: readingMaxWidth,
+                    min: 20,
+                    builder: (context, side) => _question(context, _questions[_index], side),
+                  ),
       ),
     ]);
   }
 
-  Widget _question(BuildContext context, QuizQuestion q) {
+  Widget _question(BuildContext context, QuizQuestion q, double side) {
     final t = Theme.of(context);
     final s = context.s;
     final total = _questions.length;
     final item = q.item;
     final corner = KhmerTheme.of(context).style.cornerMedium;
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(20, 0, 20, bottomListPadding(context)),
+      padding: EdgeInsets.fromLTRB(side, 0, side, bottomListPadding(context)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(s.quizProgress(_index + 1, total),
             style: t.textTheme.labelLarge?.copyWith(color: t.colorScheme.onSurfaceVariant)),

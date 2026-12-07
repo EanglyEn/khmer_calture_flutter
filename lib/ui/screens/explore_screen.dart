@@ -133,7 +133,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 8, 0),
           child: Row(children: [
-            Flexible(child: _EraFilter(selected: _era, onSelect: (e) => setState(() => _era = e))),
+            Flexible(child: EraFilter(selected: _era, onSelect: (e) => setState(() => _era = e))),
             const Spacer(),
             Text(s.resultCount(filtered.length),
                 maxLines: 1,
@@ -177,8 +177,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
 }
 
 /// A single chip that opens a menu of eras, instead of a second full row of chips.
-class _EraFilter extends StatelessWidget {
-  const _EraFilter({required this.selected, required this.onSelect});
+class EraFilter extends StatelessWidget {
+  const EraFilter({super.key, required this.selected, required this.onSelect});
   final HistoricalPeriod? selected;
   final ValueChanged<HistoricalPeriod?> onSelect;
 

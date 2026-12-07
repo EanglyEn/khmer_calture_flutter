@@ -9,11 +9,15 @@ import '../../theme/theme.dart';
 import '../app_shell.dart';
 import '../components/background.dart';
 import '../components/common.dart';
+import '../components/layout.dart';
 import '../navigation.dart';
 import 'settings_sheet.dart';
 
 /// Item whose photo fills the Home header.
 const _heroItemId = 'angkor_wat';
+
+/// Widest the header's intro and search field get.
+const _headerTextMaxWidth = 640.0;
 
 class _CategorySummary {
   _CategorySummary(this.category, this.itemCount, this.learnedCount, this.cover);
@@ -80,90 +84,125 @@ class _HomeScreenState extends State<HomeScreen> {
     final factIndex = factItem == null ? 0 : dayOfYear % factItem.funFacts.length;
 
     void openItem(CulturalItem item) => nav.openDetail(item.id, fromList: false);
-    const sectionPadding = EdgeInsets.fromLTRB(20, 28, 8, 8);
 
     final look = KhmerTheme.of(context).style.homeHeader;
     final lightIcons = look != HomeHeaderLook.plain && !_headerScrolledAway;
     final dark = Theme.of(context).brightness == Brightness.dark;
 
+    final shortcuts = [
+      _ShortcutCard(icon: Icons.quiz_rounded, title: s.quizTitle, subtitle: s.quizTeaser, onTap: () => nav.open(QuizRoute())),
+      _ShortcutCard(icon: Icons.map_rounded, title: s.mapTitle, subtitle: s.mapTeaser, onTap: () => nav.open(MapRoute())),
+      _ShortcutCard(
+        icon: Icons.translate_rounded,
+        title: s.phrasebookTitle,
+        subtitle: s.phrasebookTeaser,
+        onTap: () => nav.open(PhrasebookRoute()),
+      ),
+    ];
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: lightIcons || dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Stack(children: [
-        ListView(
-          controller: _scroll,
-          padding: EdgeInsets.only(bottom: bottomListPadding(context)),
-          children: [
-            _HomeHeader(hero: hero, totalItems: items.length),
-            if (recent.isNotEmpty) ...[
-              SectionHeader(title: s.recentlyViewed, subtitle: s.recentlyViewedSubtitle),
-              _HorizontalList(children: [
-                for (final item in recent) CompactItemCard(item: item, onTap: () => openItem(item)),
-              ]),
-            ],
-            if (featured.isNotEmpty) ...[
-              SectionHeader(title: s.featured, subtitle: s.featuredSubtitle),
-              SizedBox(
-                height: 180,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  itemCount: featured.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (_, i) => SizedBox(
-                    width: 260,
-                    child: FeaturedCard(item: featured[i], onTap: () => openItem(featured[i])),
+        LayoutBuilder(builder: (context, constraints) {
+          // Phones: one column at the screen's edges. Big screens: content centred, at most
+          // contentMaxWidth wide, with categories and shortcuts in rows.
+          final side = centeredSidePadding(constraints.maxWidth, contentMaxWidth, min: 20);
+          final inner = constraints.maxWidth - 2 * side;
+          final roomy = inner >= 720;
+          final twoColumns = inner >= 960;
+          final headerPadding = EdgeInsets.fromLTRB(side, 8, side - 12, 8);
+          final sectionPadding = EdgeInsets.fromLTRB(side, 28, side - 12, 8);
+          final sides = EdgeInsets.symmetric(horizontal: side);
+          // Rows that scroll sideways run to the screen's edges on phones, but stay inside the
+          // content when it's centred, instead of running on into the margins.
+          final centred = side > 20;
+          final carouselOuter = centred ? sides : EdgeInsets.zero;
+          final carouselInner = centred ? EdgeInsets.zero : sides;
+
+          final nextFestivalSection = nextFestival == null
+              ? null
+              : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  SectionHeader(
+                    title: s.nextFestival,
+                    subtitle: s.nextFestivalSubtitle,
+                    actionLabel: s.allFestivals,
+                    onAction: () => nav.selectTab(TopLevelTab.festivals),
+                    padding: twoColumns ? const EdgeInsets.fromLTRB(0, 28, 0, 8) : sectionPadding,
+                  ),
+                  Padding(
+                    padding: twoColumns ? EdgeInsets.zero : sides,
+                    child: _NextFestivalCard(festival: nextFestival, onTap: () => openItem(nextFestival)),
+                  ),
+                ]);
+          final factCard = factItem == null
+              ? null
+              : _FactOfTheDayCard(item: factItem, index: factIndex, onTap: () => openItem(factItem));
+
+          return ListView(
+            controller: _scroll,
+            padding: EdgeInsets.only(bottom: bottomListPadding(context)),
+            children: [
+              _HomeHeader(hero: hero, totalItems: items.length, side: side),
+              if (recent.isNotEmpty) ...[
+                SectionHeader(title: s.recentlyViewed, subtitle: s.recentlyViewedSubtitle, padding: headerPadding),
+                Padding(
+                  padding: carouselOuter,
+                  child: _HorizontalList(padding: carouselInner, children: [
+                    for (final item in recent) CompactItemCard(item: item, onTap: () => openItem(item)),
+                  ]),
+                ),
+              ],
+              if (featured.isNotEmpty) ...[
+                SectionHeader(title: s.featured, subtitle: s.featuredSubtitle, padding: headerPadding),
+                Container(
+                  height: roomy ? 220 : 180,
+                  padding: carouselOuter,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: carouselInner,
+                    itemCount: featured.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 12),
+                    itemBuilder: (_, i) => SizedBox(
+                      width: roomy ? 320 : 260,
+                      child: FeaturedCard(item: featured[i], onTap: () => openItem(featured[i])),
+                    ),
                   ),
                 ),
-              ),
-            ],
-            SectionHeader(title: s.exploreByCategory, subtitle: s.exploreByCategorySubtitle, padding: sectionPadding),
-            for (var i = 0; i < categories.length; i += 2)
+              ],
+              SectionHeader(title: s.exploreByCategory, subtitle: s.exploreByCategorySubtitle, padding: sectionPadding),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-                child: Row(children: [
-                  Expanded(child: _CategoryTile(summary: categories[i])),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: i + 1 < categories.length ? _CategoryTile(summary: categories[i + 1]) : const SizedBox(),
-                  ),
-                ]),
-              ),
-            SectionHeader(title: s.moreToDiscover, subtitle: s.moreToDiscoverSubtitle, padding: sectionPadding),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(children: [
-                _ShortcutCard(icon: Icons.quiz_rounded, title: s.quizTitle, subtitle: s.quizTeaser, onTap: () => nav.open(QuizRoute())),
-                const SizedBox(height: 10),
-                _ShortcutCard(icon: Icons.map_rounded, title: s.mapTitle, subtitle: s.mapTeaser, onTap: () => nav.open(MapRoute())),
-                const SizedBox(height: 10),
-                _ShortcutCard(
-                  icon: Icons.translate_rounded,
-                  title: s.phrasebookTitle,
-                  subtitle: s.phrasebookTeaser,
-                  onTap: () => nav.open(PhrasebookRoute()),
+                padding: sides.copyWith(top: 6),
+                child: TileGrid(
+                  columns: roomy ? 5 : 2,
+                  children: [for (final c in categories) _CategoryTile(summary: c)],
                 ),
-              ]),
-            ),
-            if (nextFestival != null) ...[
-              SectionHeader(
-                title: s.nextFestival,
-                subtitle: s.nextFestivalSubtitle,
-                actionLabel: s.allFestivals,
-                onAction: () => nav.selectTab(TopLevelTab.festivals),
-                padding: sectionPadding,
               ),
+              SectionHeader(title: s.moreToDiscover, subtitle: s.moreToDiscoverSubtitle, padding: sectionPadding),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: _NextFestivalCard(festival: nextFestival, onTap: () => openItem(nextFestival)),
+                padding: sides,
+                child: roomy
+                    ? TileGrid(columns: 3, children: shortcuts)
+                    : Column(children: [
+                        for (final (i, card) in shortcuts.indexed) ...[if (i > 0) const SizedBox(height: 10), card],
+                      ]),
               ),
+              // Big screens: the next festival and the fact of the day side by side.
+              if (twoColumns && nextFestivalSection != null && factCard != null)
+                Padding(
+                  padding: sides,
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Expanded(child: nextFestivalSection),
+                    const SizedBox(width: 16),
+                    Expanded(child: factCard),
+                  ]),
+                )
+              else ...[
+                ?nextFestivalSection,
+                if (factCard != null) Padding(padding: sides.copyWith(top: 28), child: factCard),
+              ],
             ],
-            if (factItem != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),
-                child: _FactOfTheDayCard(item: factItem, index: factIndex, onTap: () => openItem(factItem)),
-              ),
-          ],
-        ),
+          );
+        }),
         // Once the photo header has scrolled off, a translucent bar keeps the status bar readable.
         _StatusBarScrim(visible: _headerScrolledAway, color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.92)),
       ]),
@@ -193,13 +232,14 @@ class _StatusBarScrim extends StatelessWidget {
 }
 
 class _HorizontalList extends StatelessWidget {
-  const _HorizontalList({required this.children});
+  const _HorizontalList({required this.padding, required this.children});
+  final EdgeInsets padding;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: padding,
         child: IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(width: 12), children[i]],
@@ -211,9 +251,12 @@ class _HorizontalList extends StatelessWidget {
 /// The top of Home in the style's look: the Angkor Wat photo, a patterned colour banner, or plain.
 /// Each has the title, settings button, intro and a search bar.
 class _HomeHeader extends StatelessWidget {
-  const _HomeHeader({required this.hero, required this.totalItems});
+  const _HomeHeader({required this.hero, required this.totalItems, required this.side});
   final CulturalItem? hero;
   final int totalItems;
+
+  /// Space at the left and right; the backdrop still fills the full width.
+  final double side;
 
   @override
   Widget build(BuildContext context) {
@@ -260,9 +303,9 @@ class _HomeHeader extends StatelessWidget {
     final credit = hero?.imageCredit;
     final column = Padding(
       padding: EdgeInsets.fromLTRB(
-        20,
+        side,
         MediaQuery.paddingOf(context).top + 12,
-        8,
+        side - 12,
         switch (look) { HomeHeaderLook.photo => 72, HomeHeaderLook.banner => 28, HomeHeaderLook.plain => 12 },
       ),
       child: IconTheme(
@@ -288,13 +331,18 @@ class _HomeHeader extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 36),
-            Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: Text(s.homeIntro(totalItems), style: t.textTheme.titleMedium?.copyWith(color: content)),
+            // On big screens the intro and search field keep a readable width.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _headerTextMaxWidth),
+              child: Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: Text(s.homeIntro(totalItems), style: t.textTheme.titleMedium?.copyWith(color: content)),
+              ),
             ),
             const SizedBox(height: 18),
             // Looks like a search field; opens Explore where the real search lives.
-            Padding(
+            Container(
+              constraints: const BoxConstraints(maxWidth: _headerTextMaxWidth),
               padding: const EdgeInsets.only(right: 12),
               child: Material(
                 color: onDark ? Colors.white.withValues(alpha: 0.2) : t.colorScheme.surfaceContainerHigh,

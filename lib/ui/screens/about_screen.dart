@@ -7,6 +7,7 @@ import '../../data/app_state.dart';
 import '../../l10n/localized.dart';
 import '../app_shell.dart';
 import '../components/common.dart';
+import '../components/layout.dart';
 import '../navigation.dart';
 
 /// Where the full privacy policy is published (PRIVACY.md in the project's GitHub repository).
@@ -33,7 +34,10 @@ void _open(String url) => launchUrl(Uri.parse(url), mode: LaunchMode.externalApp
 /// Version and author, the privacy summary with a link to the full policy, credits for every
 /// photo (their licences require it), and the open-source libraries used.
 class AboutScreen extends StatelessWidget {
-  const AboutScreen({super.key});
+  const AboutScreen({super.key, this.showTopBar = true});
+
+  /// False on the website, where the page has its own header and the browser has Back.
+  final bool showTopBar;
 
   @override
   Widget build(BuildContext context) {
@@ -44,10 +48,11 @@ class AboutScreen extends StatelessWidget {
     final muted = t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant);
 
     return Column(children: [
-      ScreenTopBar(title: s.aboutTitle, subtitle: s.aboutSubtitle, onBack: context.read<AppNavigator>().goBack),
+      if (showTopBar)
+        ScreenTopBar(title: s.aboutTitle, subtitle: s.aboutSubtitle, onBack: context.read<AppNavigator>().goBack),
       Expanded(
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(16, 0, 16, bottomListPadding(context)),
+        child: CenteredSides(maxWidth: readingMaxWidth, builder: (context, side) => ListView(
+          padding: EdgeInsets.fromLTRB(side, 0, side, bottomListPadding(context)),
           children: [
             _AboutCard(children: [
               Row(children: [
@@ -117,7 +122,7 @@ class AboutScreen extends StatelessWidget {
               Text(s.mapDataCredit, style: muted),
             ]),
           ],
-        ),
+        )),
       ),
     ]);
   }
