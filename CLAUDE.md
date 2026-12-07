@@ -1,0 +1,3 @@
+- Don't edit `assets/data/items.json`, `lib/l10n/strings.dart`, `assets/icons/` or `assets/images/` by hand.
+- After changing Android content, run `dart run tool/import_android.dart`.
+- To rebuild iOS and web app icons from `assets/images/logo.svg`, run `flutter test tool/render_app_icon_test.dart`, then `dart run flutter_launcher_icons`.
