@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -25,15 +25,15 @@ bool matchesSeason(CulturalItem item, Season season) {
 }
 
 /// Festivals sorted by which comes next, with calendar badges and season filters.
-class FestivalsScreen extends StatefulWidget {
+class FestivalsScreen extends ConsumerStatefulWidget {
   const FestivalsScreen({super.key, this.selectedItemId});
   final String? selectedItemId;
 
   @override
-  State<FestivalsScreen> createState() => _FestivalsScreenState();
+  ConsumerState<FestivalsScreen> createState() => _FestivalsScreenState();
 }
 
-class _FestivalsScreenState extends State<FestivalsScreen> {
+class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
   Season _season = Season.all;
 
   @override
@@ -41,7 +41,7 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
     final t = Theme.of(context);
     final s = context.s;
     final month = DateTime.now().month;
-    final all = context.watch<AppState>().items.where((i) => i.category == CultureCategory.festivals).toList();
+    final all = ref.watch(appStateProvider).items.where((i) => i.category == CultureCategory.festivals).toList();
     final next = FestivalCalendar.nextFestival(all, month);
     final festivals = FestivalCalendar.sortByUpcoming(all.where((i) => matchesSeason(i, _season)).toList(), month);
 
@@ -109,18 +109,18 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
   }
 }
 
-class FestivalCard extends StatelessWidget {
+class FestivalCard extends ConsumerWidget {
   const FestivalCard({super.key, required this.item, required this.isNext, required this.isSelected});
   final CulturalItem item;
   final bool isNext;
   final bool isSelected;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context);
     final details = item.details;
     return StyledCard(
-      onTap: () => context.read<AppNavigator>().openDetail(item.id, fromList: true),
+      onTap: () => ref.read(navigatorProvider.notifier).openDetail(item.id, fromList: true),
       color: isSelected ? t.colorScheme.primaryContainer : null,
       borderColor: isNext ? t.colorScheme.primary : null,
       padding: const EdgeInsets.all(16),

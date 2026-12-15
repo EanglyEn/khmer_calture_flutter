@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -12,15 +12,15 @@ import '../screens/festivals_screen.dart';
 import 'web_widgets.dart';
 
 /// Explore on the website: a large search field, category and era filters, and a grid of cards.
-class WebExplorePage extends StatefulWidget {
+class WebExplorePage extends ConsumerStatefulWidget {
   const WebExplorePage({super.key, required this.route});
   final ExploreRoute route;
 
   @override
-  State<WebExplorePage> createState() => _WebExplorePageState();
+  ConsumerState<WebExplorePage> createState() => _WebExplorePageState();
 }
 
-class _WebExplorePageState extends State<WebExplorePage> {
+class _WebExplorePageState extends ConsumerState<WebExplorePage> {
   late final _search = TextEditingController(text: widget.route.query);
   final _focus = FocusNode();
   late CultureCategory? _category = widget.route.category;
@@ -54,7 +54,7 @@ class _WebExplorePageState extends State<WebExplorePage> {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final s = context.s;
-    final items = context.watch<AppState>().items;
+    final items = ref.watch(appStateProvider).items;
     final query = _search.text.trim();
     final filtered = items
         .where((i) =>
@@ -146,21 +146,21 @@ class _WebExplorePageState extends State<WebExplorePage> {
 }
 
 /// Festivals on the website: season filters and a grid of festival cards, the next one first.
-class WebFestivalsPage extends StatefulWidget {
+class WebFestivalsPage extends ConsumerStatefulWidget {
   const WebFestivalsPage({super.key});
 
   @override
-  State<WebFestivalsPage> createState() => _WebFestivalsPageState();
+  ConsumerState<WebFestivalsPage> createState() => _WebFestivalsPageState();
 }
 
-class _WebFestivalsPageState extends State<WebFestivalsPage> {
+class _WebFestivalsPageState extends ConsumerState<WebFestivalsPage> {
   Season _season = Season.all;
 
   @override
   Widget build(BuildContext context) {
     final s = context.s;
     final month = DateTime.now().month;
-    final all = context.watch<AppState>().items.where((i) => i.category == CultureCategory.festivals).toList();
+    final all = ref.watch(appStateProvider).items.where((i) => i.category == CultureCategory.festivals).toList();
     final next = FestivalCalendar.nextFestival(all, month);
     final festivals = FestivalCalendar.sortByUpcoming(all.where((i) => matchesSeason(i, _season)).toList(), month);
 
@@ -203,15 +203,15 @@ class _WebFestivalsPageState extends State<WebFestivalsPage> {
 }
 
 /// The wishlist on the website: the hearted items as cards, each with a heart to remove it.
-class WebWishlistPage extends StatelessWidget {
+class WebWishlistPage extends ConsumerWidget {
   const WebWishlistPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context);
     final s = context.s;
-    final state = context.watch<AppState>();
-    final nav = context.read<AppNavigator>();
+    final state = ref.watch(appStateProvider);
+    final nav = ref.read(navigatorProvider.notifier);
     final items = state.items.where((i) => state.wishlistIds.contains(i.id)).toList()
       ..sort((a, b) => a.title.compareTo(b.title));
 
@@ -244,7 +244,7 @@ class WebWishlistPage extends StatelessWidget {
               tooltip: s.removeNamedFromWishlist(item.localTitle(context)),
               style: IconButton.styleFrom(backgroundColor: t.colorScheme.surface.withValues(alpha: 0.9)),
               icon: Icon(Icons.favorite_rounded, color: t.colorScheme.primary),
-              onPressed: () => state.toggleWishlist(item.id),
+              onPressed: () => ref.read(appStateProvider.notifier).toggleWishlist(item.id),
             ),
           ),
         ),

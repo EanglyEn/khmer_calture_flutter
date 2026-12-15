@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -13,22 +13,22 @@ import 'web_widgets.dart';
 
 /// An item's own page on the website: where it sits (breadcrumb), the photo beside its title,
 /// summary, actions and quick facts, then the full text at a readable width, and related items.
-class WebItemPage extends StatefulWidget {
+class WebItemPage extends ConsumerStatefulWidget {
   const WebItemPage({super.key, required this.itemId});
   final String itemId;
 
   @override
-  State<WebItemPage> createState() => _WebItemPageState();
+  ConsumerState<WebItemPage> createState() => _WebItemPageState();
 }
 
-class _WebItemPageState extends State<WebItemPage> {
+class _WebItemPageState extends ConsumerState<WebItemPage> {
   @override
   void initState() {
     super.initState();
     // Recorded after this frame, so "Recently viewed" doesn't change while the page is built.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final state = context.read<AppState>();
-      if (state.itemById(widget.itemId) != null) state.markViewed(widget.itemId);
+      final state = ref.read(appStateProvider);
+      if (state.itemById(widget.itemId) != null) ref.read(appStateProvider.notifier).markViewed(widget.itemId);
     });
   }
 
@@ -36,8 +36,8 @@ class _WebItemPageState extends State<WebItemPage> {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final s = context.s;
-    final state = context.watch<AppState>();
-    final nav = context.read<AppNavigator>();
+    final state = ref.watch(appStateProvider);
+    final nav = ref.read(navigatorProvider.notifier);
     final item = state.itemById(widget.itemId);
 
     if (item == null) {
@@ -103,7 +103,7 @@ class _WebItemPageState extends State<WebItemPage> {
               const SizedBox(height: 28),
               Wrap(spacing: 12, runSpacing: 12, children: [
                 FilledButton.icon(
-                  onPressed: () => state.toggleWishlist(item.id),
+                  onPressed: () => ref.read(appStateProvider.notifier).toggleWishlist(item.id),
                   icon: Icon(inWishlist ? Icons.favorite_rounded : Icons.favorite_border_rounded),
                   label: Text(inWishlist ? s.removeFromWishlist : s.addToWishlist),
                   style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18)),
@@ -116,7 +116,7 @@ class _WebItemPageState extends State<WebItemPage> {
                 ),
               ]),
               const SizedBox(height: 12),
-              LearnedButton(learned: state.learnedIds.contains(item.id), onPressed: () => state.toggleLearned(item.id)),
+              LearnedButton(learned: state.learnedIds.contains(item.id), onPressed: () => ref.read(appStateProvider.notifier).toggleLearned(item.id)),
               const SizedBox(height: 24),
               QuickFacts(item: item),
               if (item.audioUrl != null) ...[
@@ -182,14 +182,14 @@ class _WebItemPageState extends State<WebItemPage> {
 }
 
 /// Home › Category › Item, each but the last a link.
-class _Breadcrumb extends StatelessWidget {
+class _Breadcrumb extends ConsumerWidget {
   const _Breadcrumb({required this.item});
   final CulturalItem item;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context);
-    final nav = context.read<AppNavigator>();
+    final nav = ref.read(navigatorProvider.notifier);
     final muted = t.colorScheme.onSurfaceVariant;
     Widget link(String label, VoidCallback onTap) => HoverBuilder(
           onTap: onTap,

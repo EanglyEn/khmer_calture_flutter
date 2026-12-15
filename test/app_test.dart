@@ -1,26 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:khmer_calture/data/app_state.dart';
 import 'package:khmer_calture/main.dart';
 import 'package:khmer_calture/ui/navigation.dart';
-import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-Future<(AppState, AppNavigator)> pumpApp(WidgetTester tester,
+import 'test_support.dart';
+
+/// Shows the whole app with the test items and [prefs]. Returns its container (to read or change
+/// state) and its navigator.
+Future<(ProviderContainer, AppNavigator)> pumpApp(WidgetTester tester,
     [Map<String, Object> prefs = const {}, Size size = const Size(412, 900), bool urlRouting = false]) async {
   // A phone-sized screen (tests default to 800×600, which gets the tablet layout).
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues(prefs);
-  final state = await tester.runAsync(AppState.load);
-  final nav = AppNavigator();
-  await tester.pumpWidget(MultiProvider(
-    providers: [ChangeNotifierProvider.value(value: state!), ChangeNotifierProvider.value(value: nav)],
+  final app = (await tester.runAsync(() => testContainer(prefs)))!;
+  await tester.pumpWidget(UncontrolledProviderScope(
+    container: app,
     child: KhmerCultureApp(urlRouting: urlRouting),
   ));
   await tester.pump();
-  return (state, nav);
+  return (app, app.read(navigatorProvider.notifier));
 }
 
 void main() {
@@ -37,14 +38,14 @@ void main() {
   });
 
   testWidgets('opening a detail and going back', (tester) async {
-    final (state, nav) = await pumpApp(tester);
+    final (app, nav) = await pumpApp(tester);
     nav.selectTab(TopLevelTab.explore);
     await tester.pumpAndSettle();
     expect(find.byType(TextField), findsOneWidget);
     nav.openDetail('angkor_wat', fromList: true);
     await tester.pumpAndSettle();
     expect(find.text('Overview'), findsOneWidget);
-    expect(state.recentIds.first, 'angkor_wat');
+    expect(app.read(appStateProvider).recentIds.first, 'angkor_wat');
     nav.goBack();
     await tester.pumpAndSettle();
     expect(find.text('Overview'), findsNothing);

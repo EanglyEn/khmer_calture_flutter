@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models.dart';
 
@@ -72,19 +72,28 @@ enum TopLevelTab {
   }
 }
 
+final navigatorProvider = NotifierProvider<AppNavigator, List<AppRoute>>(AppNavigator.new);
+
 /// All navigation goes through here, so the back stack always has a predictable shape:
 ///
 /// - Home is always at the bottom, so Back from any tab returns Home before leaving the app.
 /// - A tab's root sits directly above Home: `[Home, Explore, Detail…]`.
 /// - Detail screens stack on top of the tab they were opened from.
-class AppNavigator extends ChangeNotifier {
-  final List<AppRoute> _stack = [HomeRoute()];
+///
+/// The state is the back stack. Watch it with `ref.watch(navigatorProvider)`; navigate with
+/// `ref.read(navigatorProvider.notifier)`.
+class AppNavigator extends Notifier<List<AppRoute>> {
+  @override
+  List<AppRoute> build() => List.unmodifiable([HomeRoute()]);
 
-  List<AppRoute> get stack => List.unmodifiable(_stack);
+  List<AppRoute> get stack => state;
 
   /// The tab that owns the screen on top (a Detail belongs to the tab below it).
-  TopLevelTab get currentTab {
-    for (final route in _stack.reversed) {
+  TopLevelTab get currentTab => tabOf(state);
+
+  /// The tab that owns the top of [stack].
+  static TopLevelTab tabOf(List<AppRoute> stack) {
+    for (final route in stack.reversed) {
       final tab = TopLevelTab.owning(route);
       if (tab != null) return tab;
     }
@@ -94,10 +103,11 @@ class AppNavigator extends ChangeNotifier {
   void selectTab(TopLevelTab tab) {
     if (tab == currentTab) {
       // Re-selecting the current tab pops back to its root (e.g. Detail → Explore list).
-      while (_stack.length > 1 && !tab.isRootOf(_stack.last)) {
-        _stack.removeLast();
+      final next = [...state];
+      while (next.length > 1 && !tab.isRootOf(next.last)) {
+        next.removeLast();
       }
-      notifyListeners();
+      _set(next);
     } else {
       _resetTo(tab.newRoot());
     }
@@ -109,71 +119,58 @@ class AppNavigator extends ChangeNotifier {
 
   /// Shows search results on top of the current screen (e.g. tapping a topic on a detail page),
   /// so Back returns to where the user was.
-  void showSearchResults(String query) {
-    _stack.add(ExploreRoute(query: query));
-    notifyListeners();
-  }
+  void showSearchResults(String query) => _set([...state, ExploreRoute(query: query)]);
 
   /// Opens an item's detail. [fromList]: tapped in a list. On tablets the list stays beside the
   /// detail, so tapping another item replaces the detail instead of piling up history.
   void openDetail(String itemId, {required bool fromList}) {
-    final top = _stack.last;
+    final top = state.last;
     if (top is DetailRoute && top.itemId == itemId) return;
     if (fromList && top is DetailRoute) {
-      _stack[_stack.length - 1] = DetailRoute(itemId);
+      _set([...state.take(state.length - 1), DetailRoute(itemId)]);
     } else {
-      _stack.add(DetailRoute(itemId));
+      _set([...state, DetailRoute(itemId)]);
     }
-    notifyListeners();
   }
 
   /// Opens a screen on top of the current one (About, Quiz, Map, Phrasebook); Back returns.
   void open(AppRoute route) {
-    if (_stack.last.runtimeType == route.runtimeType) return;
-    _stack.add(route);
-    notifyListeners();
+    if (state.last.runtimeType == route.runtimeType) return;
+    _set([...state, route]);
   }
 
   /// Shows [route] when the browser asks for it (an address typed or opened, Back or Forward).
   /// A screen already on the stack is returned to, keeping its scroll and filters; a tab's screen
   /// starts that tab afresh; anything else opens on top.
   void goTo(AppRoute route) {
-    if (sameScreen(_stack.last, route)) return;
-    for (var i = _stack.length - 2; i >= 0; i--) {
-      if (sameScreen(_stack[i], route)) {
-        _stack.removeRange(i + 1, _stack.length);
-        notifyListeners();
+    if (sameScreen(state.last, route)) return;
+    for (var i = state.length - 2; i >= 0; i--) {
+      if (sameScreen(state[i], route)) {
+        _set(state.sublist(0, i + 1));
         return;
       }
     }
     if (TopLevelTab.owning(route) != null) {
       _resetTo(route);
     } else {
-      _stack.add(route);
-      notifyListeners();
+      _set([...state, route]);
     }
   }
 
   /// Returns false when already at the start (the system should then close the app).
   bool goBack() {
-    if (_stack.length <= 1) return false;
-    _stack.removeLast();
-    notifyListeners();
+    if (state.length <= 1) return false;
+    _set(state.sublist(0, state.length - 1));
     return true;
   }
 
   /// Removes [route] wherever it is (a page popped by the system, e.g. an iOS back swipe).
   void remove(AppRoute route) {
-    if (_stack.length <= 1 || !_stack.contains(route)) return;
-    _stack.remove(route);
-    notifyListeners();
+    if (state.length <= 1 || !state.contains(route)) return;
+    _set([...state]..remove(route));
   }
 
-  void _resetTo(AppRoute route) {
-    _stack
-      ..clear()
-      ..add(HomeRoute());
-    if (route is! HomeRoute) _stack.add(route);
-    notifyListeners();
-  }
+  void _resetTo(AppRoute route) => _set([HomeRoute(), if (route is! HomeRoute) route]);
+
+  void _set(List<AppRoute> stack) => state = List.unmodifiable(stack);
 }

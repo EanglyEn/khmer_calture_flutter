@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models.dart';
 import '../app_shell.dart';
@@ -57,13 +57,15 @@ class WebRouteParser extends RouteInformationParser<AppRoute> {
   RouteInformation restoreRouteInformation(AppRoute configuration) => RouteInformation(uri: uriFor(configuration));
 }
 
-/// Keeps the browser's address in step with [AppNavigator], both ways.
+/// Keeps the browser's address in step with [AppNavigator], both ways. Whoever creates it calls
+/// [refresh] whenever the navigator's stack changes.
 class WebRouterDelegate extends RouterDelegate<AppRoute> with ChangeNotifier {
-  WebRouterDelegate(this.nav) {
-    nav.addListener(notifyListeners);
-  }
+  WebRouterDelegate(this.nav);
 
   final AppNavigator nav;
+
+  /// Tells the browser the current screen changed.
+  void refresh() => notifyListeners();
 
   @override
   AppRoute get currentConfiguration => nav.stack.last;
@@ -74,12 +76,6 @@ class WebRouterDelegate extends RouterDelegate<AppRoute> with ChangeNotifier {
   @override
   Future<bool> popRoute() async => nav.goBack();
 
-  @override
-  void dispose() {
-    nav.removeListener(notifyListeners);
-    super.dispose();
-  }
-
   // A root navigator, for dialogs, menus, tooltips and the settings sheet. Pages themselves
   // follow AppNavigator, so it only ever holds the one page.
   static const _page = MaterialPage<void>(child: ResponsiveRoot());
@@ -89,12 +85,12 @@ class WebRouterDelegate extends RouterDelegate<AppRoute> with ChangeNotifier {
 }
 
 /// The website layout in wide browser windows, the app's layout otherwise.
-class ResponsiveRoot extends StatelessWidget {
+class ResponsiveRoot extends ConsumerWidget {
   const ResponsiveRoot({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    context.watch<AppNavigator>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(navigatorProvider);
     return MediaQuery.sizeOf(context).width >= webLayoutMinWidth ? const WebShell() : const AppShell();
   }
 }

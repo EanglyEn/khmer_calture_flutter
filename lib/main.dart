@@ -2,55 +2,54 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/app_state.dart';
 import 'data/models.dart';
+import 'data/providers.dart';
 import 'l10n/localized.dart';
 import 'reminders.dart';
 import 'theme/theme.dart';
 import 'ui/app_shell.dart';
 import 'ui/components/layout.dart';
+import 'ui/startup.dart';
 import 'ui/navigation.dart';
 import 'ui/web/web_router.dart';
 
+/// Shows the app at once: a skeleton while the items load from the API (see [AppRoot]).
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  final state = await AppState.load();
-  final navigator = AppNavigator();
+  final container = ProviderContainer(overrides: appOverrides(prefs: await SharedPreferences.getInstance()));
+  final navigator = container.read(navigatorProvider.notifier);
   void openItem(String id) => navigator.openDetail(id, fromList: false);
   final launchItem = await FestivalReminders.init(openItem);
   if (launchItem != null) openItem(launchItem);
-  // Reminders for new years' dates are added whenever the app starts.
-  if (state.festivalReminders) FestivalReminders.scheduleAll(state);
 
-  runApp(MultiProvider(
-    providers: [
-      ChangeNotifierProvider.value(value: state),
-      ChangeNotifierProvider.value(value: navigator),
-    ],
-    child: const KhmerCultureApp(),
-  ));
+  runApp(UncontrolledProviderScope(container: container, child: const AppRoot()));
 }
 
-class KhmerCultureApp extends StatefulWidget {
+class KhmerCultureApp extends ConsumerStatefulWidget {
   const KhmerCultureApp({super.key, this.urlRouting = kIsWeb});
 
   /// In a browser: each page has its own address and the website layout is used in wide windows.
   final bool urlRouting;
 
   @override
-  State<KhmerCultureApp> createState() => _KhmerCultureAppState();
+  ConsumerState<KhmerCultureApp> createState() => _KhmerCultureAppState();
 }
 
-class _KhmerCultureAppState extends State<KhmerCultureApp> {
+class _KhmerCultureAppState extends ConsumerState<KhmerCultureApp> {
   RouterConfig<AppRoute>? _router;
 
   @override
   void initState() {
     super.initState();
     if (widget.urlRouting) {
+      final delegate = WebRouterDelegate(ref.read(navigatorProvider.notifier));
+      // The browser's address follows every navigation.
+      ref.listenManual(navigatorProvider, (_, _) => delegate.refresh());
       _router = RouterConfig(
         routeInformationProvider: PlatformRouteInformationProvider(
           initialRouteInformation: RouteInformation(
@@ -58,7 +57,7 @@ class _KhmerCultureAppState extends State<KhmerCultureApp> {
           ),
         ),
         routeInformationParser: WebRouteParser(),
-        routerDelegate: WebRouterDelegate(context.read<AppNavigator>()),
+        routerDelegate: delegate,
         backButtonDispatcher: RootBackButtonDispatcher(),
       );
     }
@@ -72,7 +71,7 @@ class _KhmerCultureAppState extends State<KhmerCultureApp> {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
+    final state = ref.watch(appStateProvider);
     final locale = switch (state.language) {
       AppLanguage.english => const Locale('en'),
       AppLanguage.khmer => const Locale('km'),

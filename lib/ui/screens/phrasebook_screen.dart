@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/phrases.dart';
 import '../../l10n/localized.dart';
@@ -12,17 +12,17 @@ import '../navigation.dart';
 
 /// Everyday Khmer phrases, each in Khmer script, how it sounds, and its meaning. If the phone has
 /// a Khmer text-to-speech voice, a speaker button reads the phrase aloud.
-class PhrasebookScreen extends StatefulWidget {
+class PhrasebookScreen extends ConsumerStatefulWidget {
   const PhrasebookScreen({super.key, this.showTopBar = true});
 
   /// False on the website, where the page has its own header and the browser has Back.
   final bool showTopBar;
 
   @override
-  State<PhrasebookScreen> createState() => _PhrasebookScreenState();
+  ConsumerState<PhrasebookScreen> createState() => _PhrasebookScreenState();
 }
 
-class _PhrasebookScreenState extends State<PhrasebookScreen> {
+class _PhrasebookScreenState extends ConsumerState<PhrasebookScreen> {
   final _tts = FlutterTts();
   bool _voiceAvailable = false;
 
@@ -59,7 +59,7 @@ class _PhrasebookScreenState extends State<PhrasebookScreen> {
         ScreenTopBar(
           title: s.phrasebookTitle,
           subtitle: s.phrasebookSubtitle,
-          onBack: context.read<AppNavigator>().goBack,
+          onBack: ref.read(navigatorProvider.notifier).goBack,
         ),
       Expanded(
         child: CenteredSides(maxWidth: readingMaxWidth, builder: (context, side) => ListView(

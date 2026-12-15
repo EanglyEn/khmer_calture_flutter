@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/app_state.dart';
@@ -20,7 +20,7 @@ const _maxRelated = 6;
 
 /// One item's page: photo, quick facts, recording, overview, why it matters, details, fun facts,
 /// related topics and "More like this".
-class DetailScreen extends StatefulWidget {
+class DetailScreen extends ConsumerStatefulWidget {
   const DetailScreen({super.key, required this.itemId, required this.isFullScreen});
   final String itemId;
 
@@ -28,10 +28,10 @@ class DetailScreen extends StatefulWidget {
   final bool isFullScreen;
 
   @override
-  State<DetailScreen> createState() => _DetailScreenState();
+  ConsumerState<DetailScreen> createState() => _DetailScreenState();
 }
 
-class _DetailScreenState extends State<DetailScreen> {
+class _DetailScreenState extends ConsumerState<DetailScreen> {
   final _scroll = ScrollController();
   bool _heroScrolledAway = false;
 
@@ -45,9 +45,9 @@ class _DetailScreenState extends State<DetailScreen> {
     // Remember this page for Home's "Recently viewed" row (only real items, by their exact id).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final state = context.read<AppState>();
+      final state = ref.read(appStateProvider);
       final item = state.itemById(widget.itemId);
-      if (item != null) state.markViewed(item.id);
+      if (item != null) ref.read(appStateProvider.notifier).markViewed(item.id);
     });
   }
 
@@ -64,8 +64,8 @@ class _DetailScreenState extends State<DetailScreen> {
   Widget _build(BuildContext context, double width) {
     final t = Theme.of(context);
     final s = context.s;
-    final state = context.watch<AppState>();
-    final nav = context.read<AppNavigator>();
+    final state = ref.watch(appStateProvider);
+    final nav = ref.read(navigatorProvider.notifier);
     final item = state.itemById(widget.itemId);
     final VoidCallback? onBack = widget.isFullScreen ? () => nav.goBack() : null;
 
@@ -109,7 +109,7 @@ class _DetailScreenState extends State<DetailScreen> {
               padding: side.copyWith(top: 12),
               child: LearnedButton(
                 learned: state.learnedIds.contains(item.id),
-                onPressed: () => state.toggleLearned(item.id),
+                onPressed: () => ref.read(appStateProvider.notifier).toggleLearned(item.id),
               ),
             ),
             Padding(
@@ -189,17 +189,16 @@ class _DetailScreenState extends State<DetailScreen> {
   }
 }
 
-class _Hero extends StatelessWidget {
+class _Hero extends ConsumerWidget {
   const _Hero({required this.item, required this.isInWishlist, required this.onBack});
   final CulturalItem item;
   final bool isInWishlist;
   final VoidCallback? onBack;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context);
     final s = context.s;
-    final state = context.read<AppState>();
     return SizedBox(
       height: 360,
       child: ItemPhoto(
@@ -246,7 +245,7 @@ class _Hero extends StatelessWidget {
                 icon: isInWishlist ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                 tooltip: isInWishlist ? s.removeFromWishlist : s.addToWishlist,
                 color: isInWishlist ? const Color(0xFFF3C148) : Colors.white,
-                onPressed: () => state.toggleWishlist(item.id),
+                onPressed: () => ref.read(appStateProvider.notifier).toggleWishlist(item.id),
               ),
             ]),
           ),

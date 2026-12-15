@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/app_state.dart';
 import '../../l10n/localized.dart';
@@ -8,16 +8,16 @@ import '../components/common.dart';
 import '../navigation.dart';
 
 /// Items the user hearted, kept after the app closes.
-class WishlistScreen extends StatelessWidget {
+class WishlistScreen extends ConsumerWidget {
   const WishlistScreen({super.key, this.selectedItemId});
   final String? selectedItemId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context);
     final s = context.s;
-    final state = context.watch<AppState>();
-    final nav = context.read<AppNavigator>();
+    final state = ref.watch(appStateProvider);
+    final nav = ref.read(navigatorProvider.notifier);
     final items = state.items.where((i) => state.wishlistIds.contains(i.id)).toList()
       ..sort((a, b) => a.title.compareTo(b.title));
 
@@ -59,7 +59,7 @@ class WishlistScreen extends StatelessWidget {
                       trailing: IconButton(
                         tooltip: s.removeNamedFromWishlist(item.localTitle(context)),
                         icon: Icon(Icons.favorite_rounded, color: t.colorScheme.primary),
-                        onPressed: () => state.toggleWishlist(item.id),
+                        onPressed: () => ref.read(appStateProvider.notifier).toggleWishlist(item.id),
                       ),
                     );
                   },

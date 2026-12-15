@@ -1,5 +1,3 @@
-import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -11,10 +9,9 @@ import 'package:khmer_calture/ui/navigation.dart';
 import 'package:khmer_calture/ui/screens/festivals_screen.dart';
 import 'package:khmer_calture/ui/screens/quiz_screen.dart';
 
-final items = [
-  for (final j in jsonDecode(File('assets/data/items.json').readAsStringSync()) as List)
-    CulturalItem.fromJson(j as Map<String, dynamic>),
-];
+import 'test_support.dart';
+
+final items = testItems;
 
 CulturalItem byId(String id) => items.firstWhere((i) => i.id == id);
 
@@ -121,7 +118,7 @@ void main() {
 
   group('navigator', () {
     test('Home stays at the bottom and tabs sit on top of it', () {
-      final nav = AppNavigator();
+      final nav = testNavigator();
       nav.selectTab(TopLevelTab.explore);
       nav.openDetail('angkor_wat', fromList: true);
       expect(nav.stack.map((r) => r.runtimeType), [HomeRoute, ExploreRoute, DetailRoute]);
@@ -131,7 +128,7 @@ void main() {
     });
 
     test('re-selecting the current tab pops back to its root', () {
-      final nav = AppNavigator()..selectTab(TopLevelTab.explore);
+      final nav = testNavigator()..selectTab(TopLevelTab.explore);
       nav.openDetail('angkor_wat', fromList: false);
       nav.openDetail('bayon_temple', fromList: false);
       nav.selectTab(TopLevelTab.explore);
@@ -139,7 +136,7 @@ void main() {
     });
 
     test('tapping another item in a list replaces the open detail', () {
-      final nav = AppNavigator()..selectTab(TopLevelTab.explore);
+      final nav = testNavigator()..selectTab(TopLevelTab.explore);
       nav.openDetail('angkor_wat', fromList: true);
       nav.openDetail('bayon_temple', fromList: true);
       expect(nav.stack, hasLength(3));
@@ -147,7 +144,7 @@ void main() {
     });
 
     test('Back returns false at Home', () {
-      final nav = AppNavigator();
+      final nav = testNavigator();
       expect(nav.goBack(), isFalse);
       nav.open(QuizRoute());
       expect(nav.goBack(), isTrue);

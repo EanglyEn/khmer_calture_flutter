@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -11,7 +11,7 @@ import '../components/common.dart';
 import '../navigation.dart';
 
 /// Search and filters. The route can open it with a category or search applied, or the keyboard up.
-class ExploreScreen extends StatefulWidget {
+class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key, required this.route, this.selectedItemId});
   final ExploreRoute route;
 
@@ -19,10 +19,10 @@ class ExploreScreen extends StatefulWidget {
   final String? selectedItemId;
 
   @override
-  State<ExploreScreen> createState() => _ExploreScreenState();
+  ConsumerState<ExploreScreen> createState() => _ExploreScreenState();
 }
 
-class _ExploreScreenState extends State<ExploreScreen> {
+class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   late final _search = TextEditingController(text: widget.route.query);
   final _focus = FocusNode();
   late CultureCategory? _category = widget.route.category;
@@ -57,7 +57,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final t = Theme.of(context);
     final s = context.s;
     final k = KhmerTheme.of(context);
-    final items = context.watch<AppState>().items;
+    final items = ref.watch(appStateProvider).items;
     final query = _search.text.trim();
     final filtered = items
         .where((i) =>
@@ -165,7 +165,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       selected: item.id == widget.selectedItemId,
                       onTap: () {
                         _focus.unfocus();
-                        context.read<AppNavigator>().openDetail(item.id, fromList: true);
+                        ref.read(navigatorProvider.notifier).openDetail(item.id, fromList: true);
                       },
                     );
                   },

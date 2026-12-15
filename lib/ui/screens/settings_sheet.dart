@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -14,26 +14,24 @@ import '../navigation.dart';
 /// Bottom sheet with style, colour theme, light/dark, text size, festival reminders and language.
 /// Changes apply right away.
 void showSettingsSheet(BuildContext context) {
-  final nav = context.read<AppNavigator>();
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     // Above the tab bar, which sits outside the screens' own navigator.
     useRootNavigator: true,
-    builder: (_) => _SettingsSheet(onOpenAbout: () => nav.open(AboutRoute())),
+    builder: (_) => const _SettingsSheet(),
   );
 }
 
-class _SettingsSheet extends StatelessWidget {
-  const _SettingsSheet({required this.onOpenAbout});
-  final VoidCallback onOpenAbout;
+class _SettingsSheet extends ConsumerWidget {
+  const _SettingsSheet();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context);
     final s = context.s;
-    final state = context.watch<AppState>();
+    final state = ref.watch(appStateProvider);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
@@ -50,7 +48,7 @@ class _SettingsSheet extends StatelessWidget {
               child: _StyleOption(
                 style: style,
                 selected: style == state.appStyle,
-                onTap: () => state.setAppStyle(style),
+                onTap: () => ref.read(appStateProvider.notifier).setAppStyle(style),
               ),
             ),
           ],
@@ -60,7 +58,7 @@ class _SettingsSheet extends StatelessWidget {
         const SizedBox(height: 12),
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           for (final theme in ColorTheme.values)
-            _ThemeSwatch(theme: theme, selected: theme == state.colorTheme, onTap: () => state.setColorTheme(theme)),
+            _ThemeSwatch(theme: theme, selected: theme == state.colorTheme, onTap: () => ref.read(appStateProvider.notifier).setColorTheme(theme)),
         ]),
         const SizedBox(height: 28),
         Text(s.appearance, style: t.textTheme.titleMedium),
@@ -75,7 +73,7 @@ class _SettingsSheet extends StatelessWidget {
               ButtonSegment(value: ThemeModeSetting.dark, label: Text(s.themeModeDark, maxLines: 1)),
             ],
             selected: {state.themeMode},
-            onSelectionChanged: (v) => state.setThemeMode(v.first),
+            onSelectionChanged: (v) => ref.read(appStateProvider.notifier).setThemeMode(v.first),
           ),
         ),
         const SizedBox(height: 24),
@@ -91,24 +89,24 @@ class _SettingsSheet extends StatelessWidget {
               ButtonSegment(value: TextSizeSetting.largest, label: Text(s.textSizeLargest, maxLines: 1)),
             ],
             selected: {state.textSize},
-            onSelectionChanged: (v) => state.setTextSize(v.first),
+            onSelectionChanged: (v) => ref.read(appStateProvider.notifier).setTextSize(v.first),
           ),
         ),
         const SizedBox(height: 20),
-        _FestivalRemindersRow(state: state, s: s),
+        _FestivalRemindersRow(s: s),
         const SizedBox(height: 20),
         Text(s.language, style: t.textTheme.titleMedium),
         const SizedBox(height: 4),
         RadioGroup<AppLanguage>(
           groupValue: state.language,
           onChanged: (v) {
-            if (v != null) _setLanguage(state, v);
+            if (v != null) _setLanguage(ref, v);
           },
           child: Column(children: [
             for (final lang in AppLanguage.values)
               InkWell(
                 borderRadius: BorderRadius.circular(12),
-                onTap: () => _setLanguage(state, lang),
+                onTap: () => _setLanguage(ref, lang),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(children: [
@@ -125,8 +123,9 @@ class _SettingsSheet extends StatelessWidget {
         InkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: () {
+            final nav = ref.read(navigatorProvider.notifier);
             Navigator.of(context).pop();
-            onOpenAbout();
+            nav.open(AboutRoute());
           },
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
@@ -145,29 +144,30 @@ class _SettingsSheet extends StatelessWidget {
 
 /// Festival reminders on/off. Turning them on first asks for permission to show notifications;
 /// if the person says no, the switch stays off.
-class _FestivalRemindersRow extends StatelessWidget {
-  const _FestivalRemindersRow({required this.state, required this.s});
-  final AppState state;
+class _FestivalRemindersRow extends ConsumerWidget {
+  const _FestivalRemindersRow({required this.s});
   final S s;
 
-  Future<void> _set(BuildContext context, bool on) async {
+  Future<void> _set(WidgetRef ref, bool on) async {
+    final app = ref.read(appStateProvider.notifier);
     if (on) {
       final granted = await FestivalReminders.requestPermission();
       if (!granted) return;
-      state.setFestivalReminders(true);
-      await FestivalReminders.scheduleAll(state);
+      app.setFestivalReminders(true);
+      await FestivalReminders.scheduleAll(ref.read(appStateProvider));
     } else {
-      state.setFestivalReminders(false);
+      app.setFestivalReminders(false);
       await FestivalReminders.cancelAll();
     }
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context);
+    final state = ref.watch(appStateProvider);
     return InkWell(
       borderRadius: BorderRadius.circular(12),
-      onTap: () => _set(context, !state.festivalReminders),
+      onTap: () => _set(ref, !state.festivalReminders),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(children: [
@@ -179,7 +179,7 @@ class _FestivalRemindersRow extends StatelessWidget {
             ]),
           ),
           const SizedBox(width: 12),
-          Switch(value: state.festivalReminders, onChanged: (v) => _set(context, v)),
+          Switch(value: state.festivalReminders, onChanged: (v) => _set(ref, v)),
         ]),
       ),
     );
@@ -187,9 +187,10 @@ class _FestivalRemindersRow extends StatelessWidget {
 }
 
 /// Changes the language; scheduled reminders are written again in the new language.
-void _setLanguage(AppState state, AppLanguage language) {
-  if (language == state.language) return;
-  state.setLanguage(language);
+void _setLanguage(WidgetRef ref, AppLanguage language) {
+  if (language == ref.read(appStateProvider).language) return;
+  ref.read(appStateProvider.notifier).setLanguage(language);
+  final state = ref.read(appStateProvider);
   if (state.festivalReminders) FestivalReminders.scheduleAll(state);
 }
 

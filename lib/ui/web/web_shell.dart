@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -22,12 +22,13 @@ const _barHeight = 72.0;
 
 /// The website: a top bar over the current page. The browser's address and Back/Forward follow
 /// [AppNavigator] (see web_router.dart), so the website has no back buttons of its own.
-class WebShell extends StatelessWidget {
+class WebShell extends ConsumerWidget {
   const WebShell({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final nav = context.watch<AppNavigator>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(navigatorProvider);
+    final nav = ref.read(navigatorProvider.notifier);
     final route = nav.stack.last;
     void search() => nav.openExplore(focusSearch: true);
 
@@ -45,7 +46,7 @@ class WebShell extends StatelessWidget {
             // No fade between pages: two pages fading would share the primary scroll controller.
             Padding(
               padding: const EdgeInsets.only(top: _barHeight),
-              child: KeyedSubtree(key: ObjectKey(route), child: _page(context, route)),
+              child: KeyedSubtree(key: ObjectKey(route), child: _page(context, ref, route)),
             ),
             const Positioned(top: 0, left: 0, right: 0, child: _TopBar()),
           ]),
@@ -54,7 +55,7 @@ class WebShell extends StatelessWidget {
     );
   }
 
-  Widget _page(BuildContext context, AppRoute route) {
+  Widget _page(BuildContext context, WidgetRef ref, AppRoute route) {
     final s = context.s;
     return switch (route) {
       HomeRoute() => const WebHomePage(),
@@ -71,7 +72,7 @@ class WebShell extends StatelessWidget {
       AboutRoute() => _ToolPage(title: s.aboutTitle, eyebrow: s.aboutSubtitle, child: const AboutScreen(showTopBar: false)),
       MapRoute() => _ToolPage(
           title: s.mapTitle,
-          eyebrow: s.mapSubtitle(context.read<AppState>().items.where((i) => i.location != null).length),
+          eyebrow: s.mapSubtitle(ref.read(appStateProvider).items.where((i) => i.location != null).length),
           fullBleed: true,
           child: const MapScreen(showTopBar: false),
         ),
@@ -111,15 +112,16 @@ class _ToolPage extends StatelessWidget {
 }
 
 /// Logo and name, the main links, then search, language, wishlist and settings.
-class _TopBar extends StatelessWidget {
+class _TopBar extends ConsumerWidget {
   const _TopBar();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context);
     final s = context.s;
-    final nav = context.watch<AppNavigator>();
-    final state = context.watch<AppState>();
+    ref.watch(navigatorProvider);
+    final nav = ref.read(navigatorProvider.notifier);
+    final state = ref.watch(appStateProvider);
     final top = nav.stack.last;
     final tab = nav.currentTab;
     final onTool = top is QuizRoute || top is MapRoute || top is PhrasebookRoute || top is AboutRoute;
@@ -164,7 +166,7 @@ class _TopBar extends StatelessWidget {
           _SearchButton(onTap: () => nav.openExplore(focusSearch: true)),
           const SizedBox(width: 8),
           TextButton(
-            onPressed: () => state.setLanguage(khmer ? AppLanguage.english : AppLanguage.khmer),
+            onPressed: () => ref.read(appStateProvider.notifier).setLanguage(khmer ? AppLanguage.english : AppLanguage.khmer),
             child: Text(khmer ? 'EN' : 'ខ្មែរ', style: const TextStyle(fontWeight: FontWeight.w700)),
           ),
           IconButton(

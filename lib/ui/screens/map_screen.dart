@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -14,25 +14,25 @@ import '../navigation.dart';
 
 /// Every item with a known place, as pins on an OpenStreetMap map of Cambodia. Tapping a pin
 /// shows a small card for that item; tapping the card opens it.
-class MapScreen extends StatefulWidget {
+class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key, this.showTopBar = true});
 
   /// False on the website, where the page has its own header and the browser has Back.
   final bool showTopBar;
 
   @override
-  State<MapScreen> createState() => _MapScreenState();
+  ConsumerState<MapScreen> createState() => _MapScreenState();
 }
 
-class _MapScreenState extends State<MapScreen> {
+class _MapScreenState extends ConsumerState<MapScreen> {
   String? _selectedId;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final s = context.s;
-    final nav = context.read<AppNavigator>();
-    final placed = context.watch<AppState>().items.where((i) => i.location != null).toList();
+    final nav = ref.read(navigatorProvider.notifier);
+    final placed = ref.watch(appStateProvider).items.where((i) => i.location != null).toList();
     final selected = placed.where((i) => i.id == _selectedId).firstOrNull;
     final points = [for (final i in placed) LatLng(i.location!.latitude, i.location!.longitude)];
 

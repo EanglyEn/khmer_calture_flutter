@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:khmer_calture/data/app_state.dart';
 import 'package:khmer_calture/data/models.dart';
 import 'package:khmer_calture/ui/app_shell.dart';
 import 'package:khmer_calture/ui/navigation.dart';
@@ -7,6 +8,7 @@ import 'package:khmer_calture/ui/web/web_router.dart';
 import 'package:khmer_calture/ui/web/web_shell.dart';
 
 import 'app_test.dart' show pumpApp;
+import 'test_support.dart';
 
 void main() {
   test('every screen has an address that leads back to it', () {
@@ -34,7 +36,7 @@ void main() {
   });
 
   test('going to an address already in the history returns to it', () {
-    final nav = AppNavigator();
+    final nav = testNavigator();
     nav.selectTab(TopLevelTab.explore);
     final explore = nav.stack.last;
     nav.openDetail('angkor_wat', fromList: false);
@@ -63,10 +65,10 @@ void main() {
       {'theme_mode': 'dark', 'app_language': 'khmer'},
     ]) {
       for (final size in const [Size(1024, 768), Size(1920, 1080)]) {
-        final (state, nav) = await pumpApp(tester, prefs, size, true);
+        final (app, nav) = await pumpApp(tester, prefs, size, true);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: 'home $size $prefs');
-        state.toggleWishlist('angkor_wat');
+        app.read(appStateProvider.notifier).toggleWishlist('angkor_wat');
         for (final route in [
           ExploreRoute(),
           ExploreRoute(category: CultureCategory.dance),

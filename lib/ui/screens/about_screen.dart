@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/app_state.dart';
@@ -33,23 +33,23 @@ void _open(String url) => launchUrl(Uri.parse(url), mode: LaunchMode.externalApp
 
 /// Version and author, the privacy summary with a link to the full policy, credits for every
 /// photo (their licences require it), and the open-source libraries used.
-class AboutScreen extends StatelessWidget {
+class AboutScreen extends ConsumerWidget {
   const AboutScreen({super.key, this.showTopBar = true});
 
   /// False on the website, where the page has its own header and the browser has Back.
   final bool showTopBar;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context);
     final s = context.s;
-    final items = context.watch<AppState>().items;
+    final items = ref.watch(appStateProvider).items;
     final credited = items.where((i) => i.imageCredit != null).toList();
     final muted = t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant);
 
     return Column(children: [
       if (showTopBar)
-        ScreenTopBar(title: s.aboutTitle, subtitle: s.aboutSubtitle, onBack: context.read<AppNavigator>().goBack),
+        ScreenTopBar(title: s.aboutTitle, subtitle: s.aboutSubtitle, onBack: ref.read(navigatorProvider.notifier).goBack),
       Expanded(
         child: CenteredSides(maxWidth: readingMaxWidth, builder: (context, side) => ListView(
           padding: EdgeInsets.fromLTRB(side, 0, side, bottomListPadding(context)),

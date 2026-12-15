@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -14,13 +14,13 @@ const _heroItemId = 'angkor_wat';
 
 /// The website's Home: a large photo with the headline and search, then Featured, categories,
 /// recently viewed, the learning tools, and the next festival with the fact of the day.
-class WebHomePage extends StatelessWidget {
+class WebHomePage extends ConsumerWidget {
   const WebHomePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
-    final nav = context.read<AppNavigator>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(appStateProvider);
+    final nav = ref.read(navigatorProvider.notifier);
     final s = context.s;
     final items = state.items;
     final now = DateTime.now();
@@ -132,16 +132,16 @@ class WebHomePage extends StatelessWidget {
 }
 
 /// The full-width photo with the headline, introduction, search and two buttons.
-class _Hero extends StatelessWidget {
+class _Hero extends ConsumerWidget {
   const _Hero({required this.hero, required this.totalItems});
   final CulturalItem hero;
   final int totalItems;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context);
     final s = context.s;
-    final nav = context.read<AppNavigator>();
+    final nav = ref.read(navigatorProvider.notifier);
     final height = (MediaQuery.sizeOf(context).height * 0.78).clamp(520.0, 720.0);
     final credit = hero.imageCredit;
     return SizedBox(
@@ -267,13 +267,13 @@ class _HeroSearch extends StatelessWidget {
 }
 
 /// Featured items: one large tile on the left, up to four smaller ones in a square on the right.
-class _FeaturedBento extends StatelessWidget {
+class _FeaturedBento extends ConsumerWidget {
   const _FeaturedBento({required this.items});
   final List<CulturalItem> items;
 
   @override
-  Widget build(BuildContext context) {
-    final nav = context.read<AppNavigator>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final nav = ref.read(navigatorProvider.notifier);
     final s = context.s;
     Widget tile(CulturalItem item, {bool large = false}) => WebPhotoTile(
           item: item,
@@ -341,17 +341,17 @@ class _ToolCard extends StatelessWidget {
   }
 }
 
-class _NextFestival extends StatelessWidget {
+class _NextFestival extends ConsumerWidget {
   const _NextFestival({required this.festival, required this.onAll});
   final CulturalItem festival;
   final VoidCallback onAll;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context);
     final s = context.s;
     return WebCard(
-      onTap: () => context.read<AppNavigator>().openDetail(festival.id, fromList: false),
+      onTap: () => ref.read(navigatorProvider.notifier).openDetail(festival.id, fromList: false),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(s.nextFestivalSubtitle.toUpperCase(), style: t.webEyebrow),
         const SizedBox(height: 8),
@@ -378,19 +378,19 @@ class _NextFestival extends StatelessWidget {
   }
 }
 
-class _Fact extends StatelessWidget {
+class _Fact extends ConsumerWidget {
   const _Fact({required this.item, required this.index});
   final CulturalItem item;
   final int index;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context);
     final facts = item.localFunFacts(context);
     final on = t.colorScheme.onPrimaryContainer;
     return WebCard(
       color: t.colorScheme.primaryContainer,
-      onTap: () => context.read<AppNavigator>().openDetail(item.id, fromList: false),
+      onTap: () => ref.read(navigatorProvider.notifier).openDetail(item.id, fromList: false),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Icon(Icons.lightbulb_rounded, color: on),
@@ -403,7 +403,7 @@ class _Fact extends StatelessWidget {
         const Spacer(),
         const SizedBox(height: 20),
         WebArrowLink(label: item.localTitle(context), color: on, onTap: () {
-          context.read<AppNavigator>().openDetail(item.id, fromList: false);
+          ref.read(navigatorProvider.notifier).openDetail(item.id, fromList: false);
         }),
       ]),
     );

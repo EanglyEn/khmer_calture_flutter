@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -27,14 +27,14 @@ class _CategorySummary {
   final CulturalItem? cover;
 }
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen> {
   final _scroll = ScrollController();
   bool _headerScrolledAway = false;
 
@@ -55,8 +55,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<AppState>();
-    final nav = context.read<AppNavigator>();
+    final state = ref.watch(appStateProvider);
+    final nav = ref.read(navigatorProvider.notifier);
     final s = context.s;
     final items = state.items;
     final now = DateTime.now();
@@ -247,7 +247,7 @@ class _HorizontalList extends StatelessWidget {
 
 /// The top of Home in the style's look: the Angkor Wat photo, a patterned colour banner, or plain.
 /// Each has the title, settings button, intro and a search bar.
-class _HomeHeader extends StatelessWidget {
+class _HomeHeader extends ConsumerWidget {
   const _HomeHeader({required this.hero, required this.totalItems, required this.side});
   final CulturalItem? hero;
   final int totalItems;
@@ -256,7 +256,7 @@ class _HomeHeader extends StatelessWidget {
   final double side;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context);
     final k = KhmerTheme.of(context);
     final s = context.s;
@@ -264,7 +264,7 @@ class _HomeHeader extends StatelessWidget {
     final onDark = look != HomeHeaderLook.plain;
     final content = onDark ? Colors.white : t.colorScheme.onSurface;
     final fadeTo = backgroundTopColor(context);
-    final nav = context.read<AppNavigator>();
+    final nav = ref.read(navigatorProvider.notifier);
 
     final Widget? backdrop = switch (look) {
       HomeHeaderLook.photo => Stack(fit: StackFit.expand, children: [
@@ -393,12 +393,12 @@ class _HomeHeader extends StatelessWidget {
   }
 }
 
-class _CategoryTile extends StatelessWidget {
+class _CategoryTile extends ConsumerWidget {
   const _CategoryTile({required this.summary});
   final _CategorySummary summary;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context);
     final k = KhmerTheme.of(context);
     final s = context.s;
@@ -436,7 +436,7 @@ class _CategoryTile extends StatelessWidget {
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            onTap: () => context.read<AppNavigator>().openExplore(category: summary.category),
+            onTap: () => ref.read(navigatorProvider.notifier).openExplore(category: summary.category),
             child: summary.cover != null
                 ? ItemPhoto(item: summary.cover!, fallbackIconSize: 110, overlay: overlay)
                 : Stack(fit: StackFit.expand, children: [

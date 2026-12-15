@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -72,17 +72,17 @@ class QuizGenerator {
 }
 
 /// A short quiz built from the items; the best score is saved.
-class QuizScreen extends StatefulWidget {
+class QuizScreen extends ConsumerStatefulWidget {
   const QuizScreen({super.key, this.showTopBar = true});
 
   /// False on the website, where the page has its own header and the browser has Back.
   final bool showTopBar;
 
   @override
-  State<QuizScreen> createState() => _QuizScreenState();
+  ConsumerState<QuizScreen> createState() => _QuizScreenState();
 }
 
-class _QuizScreenState extends State<QuizScreen> {
+class _QuizScreenState extends ConsumerState<QuizScreen> {
   late List<QuizQuestion> _questions;
   int _index = 0;
   int? _selected;
@@ -96,7 +96,7 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   void _restart() {
-    _questions = QuizGenerator.generate(context.read<AppState>().items, Random());
+    _questions = QuizGenerator.generate(ref.read(appStateProvider).items, Random());
     _index = 0;
     _selected = null;
     _score = 0;
@@ -118,7 +118,7 @@ class _QuizScreenState extends State<QuizScreen> {
         _selected = null;
       } else {
         _finished = true;
-        context.read<AppState>().recordQuizScore(_score);
+        ref.read(appStateProvider.notifier).recordQuizScore(_score);
       }
     });
   }
@@ -126,7 +126,7 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   Widget build(BuildContext context) {
     final s = context.s;
-    final nav = context.read<AppNavigator>();
+    final nav = ref.read(navigatorProvider.notifier);
     return Column(children: [
       if (widget.showTopBar) ScreenTopBar(title: s.quizTitle, subtitle: s.quizSubtitle, onBack: nav.goBack),
       Expanded(
@@ -216,7 +216,7 @@ class _QuizScreenState extends State<QuizScreen> {
   Widget _results(BuildContext context) {
     final t = Theme.of(context);
     final s = context.s;
-    final best = context.watch<AppState>().bestQuizScore;
+    final best = ref.watch(appStateProvider).bestQuizScore;
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(children: [
@@ -227,7 +227,7 @@ class _QuizScreenState extends State<QuizScreen> {
         Text(s.quizBest(best), style: t.textTheme.bodyLarge?.copyWith(color: t.colorScheme.onSurfaceVariant)),
         const SizedBox(height: 24),
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          OutlinedButton(onPressed: context.read<AppNavigator>().goBack, child: Text(s.back)),
+          OutlinedButton(onPressed: ref.read(navigatorProvider.notifier).goBack, child: Text(s.back)),
           const SizedBox(width: 16),
           FilledButton(onPressed: () => setState(_restart), child: Text(s.quizPlayAgain)),
         ]),

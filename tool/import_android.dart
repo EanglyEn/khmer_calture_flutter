@@ -1,7 +1,8 @@
 // Copies the content of the Android app (../khmer_calture) into this Flutter app, so both stay
 // the same without retyping anything:
 //
-//   * cultural items, Khmer texts and Khmer details  -> assets/data/items.json
+//   * cultural items, Khmer texts and Khmer details  -> test/fixtures/items.json (test data only:
+//     the app loads its items from the Khmer Culture API; the Android copy is in its unit tests)
 //   * English and Khmer UI strings (strings.xml)      -> lib/l10n/strings.dart
 //   * the Khmer icon set (KhmerIcons.kt)              -> assets/icons/*.svg
 //   * the logo and map pin (vector drawables)         -> assets/images/*.svg
@@ -20,7 +21,7 @@ void main(List<String> args) {
     stderr.writeln('Android project not found at $android');
     exit(1);
   }
-  importItems('$src/java/com/eangly/khmer_calture/data/repository');
+  importItems('$android/app/src/test/java/com/eangly/khmer_calture/data/repository');
   importStrings('$src/res');
   importIcons('$src/java/com/eangly/khmer_calture/ui/icons/KhmerIcons.kt');
   importDrawables('$src/res/drawable');
@@ -52,7 +53,7 @@ void importItems(String dir) {
     return item;
   }).toList();
 
-  final out = File('assets/data/items.json')..createSync(recursive: true);
+  final out = File('test/fixtures/items.json')..createSync(recursive: true);
   out.writeAsStringSync(const JsonEncoder.withIndent('  ').convert(items));
   stdout.writeln('items.json: ${items.length} items');
 }

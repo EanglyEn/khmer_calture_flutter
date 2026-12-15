@@ -77,74 +77,95 @@ class CulturalLocation {
 
 List<String> _strings(Object? v) => v == null ? const [] : List<String>.from(v as List);
 
+/// The kind of a [CategoryDetails] section, as named by `type` in the item JSON.
+enum DetailsType {
+  architecture('Architecture'),
+  dance('Dance'),
+  fineArts('FineArts'),
+  clothing('Clothing'),
+  festivals('Festivals'),
+  cuisine('Cuisine'),
+  martialArts('MartialArts'),
+  literature('Literature'),
+  customs('Customs'),
+  instruments('Instruments');
+
+  const DetailsType(this.jsonName);
+
+  /// The name used in the JSON, e.g. "FineArts".
+  final String jsonName;
+
+  static DetailsType fromJson(String name) =>
+      values.firstWhere((t) => t.jsonName == name, orElse: () => throw FormatException('Unknown details type $name'));
+}
+
 /// The section of facts that depends on the item's kind (a temple's builders, a dish's recipe...).
 sealed class CategoryDetails {
   const CategoryDetails();
 
-  factory CategoryDetails.fromJson(Map<String, dynamic> j) => switch (j['type'] as String) {
-        'Architecture' => ArchitectureDetails(
+  factory CategoryDetails.fromJson(Map<String, dynamic> j) => switch (DetailsType.fromJson(j['type'] as String)) {
+        DetailsType.architecture => ArchitectureDetails(
             builtBy: j['builtBy'],
             architecturalStyle: j['architecturalStyle'],
             unescoStatus: j['unescoStatus'],
             architecturalFeatures: _strings(j['architecturalFeatures']),
             constructionPeriod: j['constructionPeriod'],
           ),
-        'Dance' => DanceDetails(
+        DetailsType.dance => DanceDetails(
             danceType: j['danceType'],
             costumeDetails: j['costumeDetails'],
             handGesturesCount: j['handGesturesCount'],
             keyPerformances: _strings(j['keyPerformances']),
             unescoStatus: j['unescoStatus'],
           ),
-        'FineArts' => FineArtsDetails(
+        DetailsType.fineArts => FineArtsDetails(
             artMedium: j['artMedium'],
             craftingProcess: _strings(j['craftingProcess']),
             historicalOrigin: j['historicalOrigin'],
             unescoStatus: j['unescoStatus'],
           ),
-        'Clothing' => ClothingDetails(
+        DetailsType.clothing => ClothingDetails(
             garmentType: j['garmentType'],
             material: j['material'],
             wearingOccasion: j['wearingOccasion'],
             genderTarget: j['genderTarget'] ?? 'Unisex',
           ),
-        'Festivals' => FestivalDetails(
+        DetailsType.festivals => FestivalDetails(
             seasonOrDate: j['seasonOrDate'],
             traditions: _strings(j['traditions']),
             keyActivities: _strings(j['keyActivities']),
             durationDays: j['durationDays'],
           ),
-        'Cuisine' => CuisineDetails(
+        DetailsType.cuisine => CuisineDetails(
             flavorProfile: j['flavorProfile'],
             keyIngredients: _strings(j['keyIngredients']),
             recipeOverview: _strings(j['recipeOverview']),
             spiceLevel: j['spiceLevel'] ?? 'Mild',
           ),
-        'MartialArts' => MartialArtsDetails(
+        DetailsType.martialArts => MartialArtsDetails(
             discipline: j['discipline'],
             origin: j['origin'],
             techniques: _strings(j['techniques']),
             unescoStatus: j['unescoStatus'],
           ),
-        'Literature' => LiteratureDetails(
+        DetailsType.literature => LiteratureDetails(
             literaryForm: j['literaryForm'],
             writtenIn: j['writtenIn'],
             notableWorks: _strings(j['notableWorks']),
             unescoStatus: j['unescoStatus'],
           ),
-        'Customs' => CustomsDetails(
+        DetailsType.customs => CustomsDetails(
             practiceType: j['practiceType'],
             whenPracticed: j['whenPracticed'],
             meaning: j['meaning'],
             howItsDone: _strings(j['howItsDone']),
           ),
-        'Instruments' => InstrumentDetails(
+        DetailsType.instruments => InstrumentDetails(
             instrumentFamily: j['instrumentFamily'],
             materialsUsed: _strings(j['materialsUsed']),
             ensembleType: j['ensembleType'],
             playingMethod: j['playingMethod'],
           ),
-        final other => throw FormatException('Unknown details type $other'),
       };
 
   /// The UNESCO line for the quick facts, for the kinds that have one.

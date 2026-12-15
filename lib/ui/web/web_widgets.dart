@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/app_state.dart';
@@ -311,7 +311,7 @@ class ZoomPhoto extends StatelessWidget {
 }
 
 /// An item as a card: photo, category, title, other-language title and a short summary.
-class WebItemCard extends StatelessWidget {
+class WebItemCard extends ConsumerWidget {
   const WebItemCard({super.key, required this.item, this.badge});
   final CulturalItem item;
 
@@ -319,11 +319,11 @@ class WebItemCard extends StatelessWidget {
   final Widget? badge;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context);
     return HoverBuilder(
       semanticLabel: item.localTitle(context),
-      onTap: () => context.read<AppNavigator>().openDetail(item.id, fromList: false),
+      onTap: () => ref.read(navigatorProvider.notifier).openDetail(item.id, fromList: false),
       builder: (hovered) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         AspectRatio(
           aspectRatio: 4 / 3,
@@ -476,15 +476,15 @@ class WebGrid extends StatelessWidget {
 }
 
 /// The bottom of every page: about the site, links, credits.
-class WebFooter extends StatelessWidget {
+class WebFooter extends ConsumerWidget {
   const WebFooter({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context);
     final s = context.s;
-    final nav = context.read<AppNavigator>();
-    final count = context.select<AppState, int>((st) => st.items.length);
+    final nav = ref.read(navigatorProvider.notifier);
+    final count = ref.watch(appStateProvider.select((st) => st.items.length));
     final muted = t.colorScheme.onSurfaceVariant;
 
     Widget column(String title, List<(String, VoidCallback)> links) => Column(

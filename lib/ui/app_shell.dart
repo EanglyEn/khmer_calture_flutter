@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/localized.dart';
 import '../theme/theme.dart';
@@ -45,12 +45,13 @@ class BottomBarPadding extends InheritedWidget {
 double bottomListPadding(BuildContext context, [double extra = 24]) => extra + BottomBarPadding.of(context);
 
 /// The app's frame: the screens on their back stack, and the tab bar (phones) or rail (tablets).
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final nav = context.watch<AppNavigator>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(navigatorProvider);
+    final nav = ref.read(navigatorProvider.notifier);
     final width = MediaQuery.sizeOf(context).width;
     final wide = width >= wideLayoutMinWidth;
     final extendedRail = width >= extendedRailMinWidth;
