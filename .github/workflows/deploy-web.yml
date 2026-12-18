@@ -31,7 +31,7 @@ jobs:
       - run: flutter test
 
       # The site is served from /<repository name>/, not from the domain's root.
-      - run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+      - run: flutter build web --release --dart-define-from-file=config/prod.json --base-href "/${{ github.event.repository.name }}/"
 
       - uses: actions/upload-pages-artifact@v3
         with:

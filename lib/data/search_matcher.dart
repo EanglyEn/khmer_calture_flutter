@@ -1,12 +1,8 @@
-import 'models.dart';
+import 'package:khmer_calture/data/models.dart';
 
-/// Search that forgives spelling. Khmer words have many English spellings (Pchum / Phchum Ben,
-/// Bon Om Touk / Tuk, krama / kroma), so Latin queries are compared by a loose "sound key" and
-/// against other spellings and names for each item. Khmer-script queries match as written.
 class SearchMatcher {
   SearchMatcher._();
 
-  /// Other spellings and common names people search for, by item id.
   static const aliases = <String, List<String>>{
     'angkor_wat': ['angkor vat', 'nokor wat'],
     'bayon_temple': ['prasat bayon', 'smiling faces'],
@@ -25,7 +21,14 @@ class SearchMatcher {
     'khmer_krama': ['kroma', 'kramar', 'scarf'],
     'sampot_hol': ['sompot hol'],
     'royal_ceremonial_attire': ['sbai', 'royal dress'],
-    'khmer_new_year': ['chol chnam thmey', 'chaul chnam thmei', 'choul chnam thmei', 'new year', 'songkran', 'sangkran'],
+    'khmer_new_year': [
+      'chol chnam thmey',
+      'chaul chnam thmei',
+      'choul chnam thmei',
+      'new year',
+      'songkran',
+      'sangkran',
+    ],
     'pchum_ben': ['prachum ben', 'ancestors day', 'bay ben'],
     'water_festival': ['bon om tuk', 'bon om touk', 'om touk', 'boat race'],
     'royal_ploughing_ceremony': ['plowing', 'chrat preah nongkol', 'oxen'],
@@ -57,7 +60,6 @@ class SearchMatcher {
     final q = query.trim();
     if (q.isEmpty) return true;
     if (_exactMatch(item, q)) return true;
-    // Khmer script: matched as written only.
     if (q.runes.any((r) => r >= 0x1780 && r <= 0x17FF)) return false;
     final key = soundKey(q);
     if (key.length < 2) return false;
@@ -75,23 +77,49 @@ class SearchMatcher {
   static bool _exactMatch(CulturalItem item, String q) =>
       _has(item.title, q) ||
       item.khmerTitle.contains(q) ||
+      (item.chineseTitle?.contains(q) ?? false) ||
       _has(item.shortDescription, q) ||
       _has(item.description, q) ||
       _has(item.significance, q) ||
       (item.khmer?.shortDescription.contains(q) ?? false) ||
       (item.khmer?.description.contains(q) ?? false) ||
+      (item.chinese?.shortDescription.contains(q) ?? false) ||
+      (item.chinese?.description.contains(q) ?? false) ||
       _has(item.historicalEra, q) ||
       item.tags.any((t) => _has(t, q)) ||
       (item.location != null && (_has(item.location!.name, q) || _has(item.location!.province, q)));
 
   static const _accents = {
-    'à': 'a', 'á': 'a', 'â': 'a', 'ä': 'a', 'ã': 'a', 'å': 'a', 'è': 'e', 'é': 'e', 'ê': 'e', 'ë': 'e',
-    'ì': 'i', 'í': 'i', 'î': 'i', 'ï': 'i', 'ò': 'o', 'ó': 'o', 'ô': 'o', 'ö': 'o', 'õ': 'o', 'ø': 'o',
-    'ù': 'u', 'ú': 'u', 'û': 'u', 'ü': 'u', 'ç': 'c', 'ñ': 'n', 'ý': 'y', 'ÿ': 'y',
+    'à': 'a',
+    'á': 'a',
+    'â': 'a',
+    'ä': 'a',
+    'ã': 'a',
+    'å': 'a',
+    'è': 'e',
+    'é': 'e',
+    'ê': 'e',
+    'ë': 'e',
+    'ì': 'i',
+    'í': 'i',
+    'î': 'i',
+    'ï': 'i',
+    'ò': 'o',
+    'ó': 'o',
+    'ô': 'o',
+    'ö': 'o',
+    'õ': 'o',
+    'ø': 'o',
+    'ù': 'u',
+    'ú': 'u',
+    'û': 'u',
+    'ü': 'u',
+    'ç': 'c',
+    'ñ': 'n',
+    'ý': 'y',
+    'ÿ': 'y',
   };
 
-  /// Lowercase, no accents or punctuation, "h" dropped after p/t/k/c/s, "ou" read as "u",
-  /// doubled letters collapsed. "Phchum Ben" and "pchum-ben" both give "pcumben".
   static String soundKey(String text) {
     final lower = text.toLowerCase().split('').map((c) => _accents[c] ?? c).join();
     final plain = lower.replaceAll(RegExp(r'[^a-z0-9]'), '');

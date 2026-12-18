@@ -1,13 +1,14 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'package:khmer_calture/app/navigation.dart';
 import 'package:khmer_calture/data/app_state.dart';
 import 'package:khmer_calture/data/festival_dates.dart';
 import 'package:khmer_calture/data/models.dart';
 import 'package:khmer_calture/data/search_matcher.dart';
-import 'package:khmer_calture/ui/navigation.dart';
-import 'package:khmer_calture/ui/screens/festivals_screen.dart';
-import 'package:khmer_calture/ui/screens/quiz_screen.dart';
+import 'package:khmer_calture/features/festivals/season.dart';
+import 'package:khmer_calture/features/quiz/quiz_generator.dart';
 
 import 'test_support.dart';
 

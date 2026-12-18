@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'package:khmer_calture/app/app_shell.dart';
+import 'package:khmer_calture/app/navigation.dart';
+import 'package:khmer_calture/app/web/web_router.dart';
+import 'package:khmer_calture/app/web/web_shell.dart';
 import 'package:khmer_calture/data/app_state.dart';
 import 'package:khmer_calture/data/models.dart';
-import 'package:khmer_calture/ui/app_shell.dart';
-import 'package:khmer_calture/ui/navigation.dart';
-import 'package:khmer_calture/ui/web/web_router.dart';
-import 'package:khmer_calture/ui/web/web_shell.dart';
 
 import 'app_test.dart' show pumpApp;
 import 'test_support.dart';
@@ -40,11 +41,11 @@ void main() {
     nav.selectTab(TopLevelTab.explore);
     final explore = nav.stack.last;
     nav.openDetail('angkor_wat', fromList: false);
-    nav.goTo(ExploreRoute()); // Browser Back.
+    nav.goTo(ExploreRoute());
     expect(nav.stack.last, same(explore));
-    nav.goTo(DetailRoute('angkor_wat')); // Browser Forward.
+    nav.goTo(DetailRoute('angkor_wat'));
     expect((nav.stack.last as DetailRoute).itemId, 'angkor_wat');
-    nav.goTo(FestivalsRoute()); // A typed address for a tab starts that tab.
+    nav.goTo(FestivalsRoute());
     expect(nav.stack.length, 2);
   });
 
@@ -59,10 +60,13 @@ void main() {
     expect(find.byType(AppShell), findsOneWidget);
   });
 
-  testWidgets('every website page builds without errors, light and dark, English and Khmer', (tester) async {
+  testWidgets('every website page builds without errors, light and dark, in English, Khmer and Chinese', (
+    tester,
+  ) async {
     for (final prefs in const [
       <String, Object>{},
       {'theme_mode': 'dark', 'app_language': 'khmer'},
+      {'app_language': 'chinese'},
     ]) {
       for (final size in const [Size(1024, 768), Size(1920, 1080)]) {
         final (app, nav) = await pumpApp(tester, prefs, size, true);

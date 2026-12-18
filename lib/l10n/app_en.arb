@@ -1,0 +1,420 @@
+{
+  "@@locale": "en",
+  "appName": "Khmer Culture",
+  "logoDescription": "Khmer Culture logo",
+  "tabHome": "Home",
+  "tabExplore": "Explore",
+  "tabFestivals": "Festivals",
+  "tabWishlist": "Wishlist",
+  "settings": "Settings",
+  "appStyle": "Style",
+  "styleAngkorClassic": "Angkor Classic",
+  "styleRoyalSilk": "Royal Silk",
+  "styleTempleStone": "Temple Stone",
+  "styleModernMinimal": "Modern Minimal",
+  "styleLiquidGlass": "Liquid Glass",
+  "colorTheme": "Color theme",
+  "themeKhmerGold": "Khmer Gold",
+  "themeSilkRed": "Silk Red",
+  "themeMekongBlue": "Mekong Blue",
+  "themeEmeraldGreen": "Emerald Green",
+  "festivalReminders": "Festival reminders",
+  "festivalRemindersDescription": "A notification 3 days before Khmer New Year, the Royal Ploughing Ceremony, Pchum Ben and the Water Festival",
+  "festivalReminderTitle": "{name} starts in {days} days",
+  "@festivalReminderTitle": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "appearance": "Light or dark",
+  "themeModeSystem": "Auto",
+  "themeModeLight": "Light",
+  "themeModeDark": "Dark",
+  "textSize": "Text size",
+  "textSizeNormal": "Normal",
+  "textSizeLarge": "Large",
+  "textSizeLargest": "Larger",
+  "account": "Account",
+  "signInWithGoogle": "Sign in with Google",
+  "signInBenefit": "Sign in to back up your wishlist, learned items and quiz score, and get them back on a new phone. The app works the same without signing in.",
+  "signInNotSetUp": "Sign-in isn't set up in this version of the app.",
+  "syncOn": "Wishlist and progress are synced with your account",
+  "signOut": "Sign out",
+  "deleteAccount": "Delete account",
+  "deleteAccountTitle": "Delete your account?",
+  "deleteAccountMessage": "This permanently deletes your account and the copy of your wishlist and progress saved to it. The data on this phone stays. You'll be asked to choose your Google account again to confirm.",
+  "accountDeleted": "Your account was deleted.",
+  "accountDeleteFailed": "The account was not deleted. Please try again.",
+  "signInFailed": "Couldn't sign in with Google. Please try again.",
+  "accountError": "Something went wrong. Check your internet connection and try again.",
+  "itemsLoadError": "Couldn't load the content. Check your internet connection and try again.",
+  "itemsRetry": "Try again",
+  "cancel": "Cancel",
+  "language": "Language",
+  "languageSystem": "System default",
+  "homeTitle": "Khmer Culture",
+  "homeTitleSubtitle": "វប្បធម៌ខ្មែរ",
+  "homeIntro": "Discover {count} treasures of Cambodian heritage, from Angkor's temples to the music of the Pinpeat.",
+  "@homeIntro": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSearchHint": "Search temples, dances, food…",
+  "featured": "Featured",
+  "featuredSubtitle": "លេចធ្លោ",
+  "recentlyViewed": "Recently viewed",
+  "recentlyViewedSubtitle": "ទើបមើលថ្មីៗ",
+  "exploreByCategory": "Explore by category",
+  "exploreByCategorySubtitle": "ស្វែងរកតាមប្រភេទ",
+  "nextFestival": "Next festival",
+  "nextFestivalSubtitle": "ពិធីបុណ្យខាងមុខ",
+  "allFestivals": "All festivals",
+  "didYouKnow": "Did you know?",
+  "factFrom": "From: {title} →",
+  "@factFrom": {
+    "placeholders": {
+      "title": {
+        "type": "Object"
+      }
+    }
+  },
+  "exploreTitle": "Explore",
+  "exploreSubtitle": "ស្វែងយល់វប្បធម៌ខ្មែរ",
+  "exploreSearchHint": "Search temples, food, places…",
+  "clearSearch": "Clear search",
+  "filterAll": "All",
+  "anyEra": "Any era",
+  "clear": "Clear",
+  "nothingFound": "Nothing found",
+  "nothingFoundMessage": "No items match your search and filters. Try a different word, or clear the filters.",
+  "clearFilters": "Clear filters",
+  "eraPreAngkorian": "Pre-Angkorian Era",
+  "eraAngkorian": "Angkorian Era",
+  "eraPostAngkorian": "Post-Angkorian Era",
+  "eraModern": "Modern Era",
+  "categoryShortArchitecture": "Temples",
+  "categoryShortDance": "Dance",
+  "categoryShortFineArts": "Arts & Crafts",
+  "categoryShortClothing": "Clothing",
+  "categoryShortFestivals": "Festivals",
+  "categoryShortCuisine": "Food",
+  "categoryShortInstruments": "Music",
+  "categoryShortMartialArts": "Martial Arts",
+  "categoryShortLiterature": "Literature",
+  "categoryShortBeliefs": "Customs",
+  "festivalsTitle": "Festivals",
+  "festivalsSubtitle": "ពិធីបុណ្យ និងប្រពៃណីខ្មែរ",
+  "festivalsIntro": "Cambodia's year of celebrations, soonest first.",
+  "seasonAll": "All Seasons",
+  "seasonDry": "Dry Season (Nov–Apr)",
+  "seasonMonsoon": "Monsoon (May–Oct)",
+  "seasonLunar": "Lunar Calendar",
+  "comingUpNext": "COMING UP NEXT",
+  "lunar": "Lunar",
+  "noFestivalsTitle": "No festivals in this season",
+  "noFestivalsMessage": "Try another season, or show all festivals.",
+  "showAll": "Show all",
+  "wishlistTitle": "Wishlist",
+  "wishlistSubtitle": "បញ្ជីប្រាថ្នា",
+  "wishlistEmptyTitle": "Your wishlist is empty",
+  "wishlistEmptyMessage": "Tap the heart on any temple, dance, dish or festival to add it to your wishlist.",
+  "startExploring": "Start exploring",
+  "removeNamedFromWishlist": "Remove {name} from wishlist",
+  "@removeNamedFromWishlist": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "back": "Back",
+  "goBack": "Go back",
+  "addToWishlist": "Add to wishlist",
+  "removeFromWishlist": "Remove from wishlist",
+  "itemNotFound": "Item not found",
+  "itemNotFoundMessage": "This item isn't available any more.",
+  "photoCredit": "Photo: {author} · {license} · Wikimedia Commons",
+  "@photoCredit": {
+    "placeholders": {
+      "author": {
+        "type": "Object"
+      },
+      "license": {
+        "type": "Object"
+      }
+    }
+  },
+  "openPhotoSource": "Open photo source",
+  "factEra": "Era",
+  "factWhere": "Where",
+  "factCategory": "Category",
+  "factUnesco": "UNESCO",
+  "overview": "Overview",
+  "whyItMatters": "Why it matters",
+  "relatedTopics": "Related topics",
+  "moreLikeThis": "More like this",
+  "aboutArchitecture": "Architecture",
+  "builtBy": "Built by",
+  "style": "Style",
+  "construction": "Construction",
+  "keyFeatures": "Key features",
+  "aboutDance": "About the dance",
+  "danceType": "Type",
+  "costume": "Costume",
+  "handGestures": "Hand gestures",
+  "handGesturesValue": "{count} codified gestures (kbach)",
+  "@handGesturesValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "keyPerformances": "Key performances",
+  "aboutCraft": "About the craft",
+  "medium": "Medium",
+  "origin": "Origin",
+  "howItsMade": "How it's made",
+  "aboutGarment": "About the garment",
+  "garment": "Garment",
+  "material": "Material",
+  "whenWorn": "When it's worn",
+  "wornBy": "Worn by",
+  "aboutFestival": "When & how it's celebrated",
+  "date": "Date",
+  "duration": "Duration",
+  "traditions": "Traditions",
+  "activities": "Activities",
+  "aboutDish": "About the dish",
+  "flavour": "Flavour",
+  "spiceLevel": "Spice level",
+  "keyIngredients": "Key ingredients",
+  "aboutInstrument": "About the instrument",
+  "aboutMartialArt": "About the martial art",
+  "discipline": "Type",
+  "techniques": "Techniques",
+  "aboutLiterature": "About the work",
+  "literaryForm": "Form",
+  "writtenIn": "Written in",
+  "notableWorks": "Notable works",
+  "aboutCustom": "About the custom",
+  "practiceType": "Practice",
+  "whenPracticed": "When",
+  "meaning": "Meaning",
+  "howItsDone": "How it's done",
+  "instrumentFamily": "Family",
+  "ensemble": "Ensemble",
+  "howPlayed": "How it's played",
+  "madeFrom": "Made from",
+  "detailPlaceholderTitle": "Choose something to explore",
+  "detailPlaceholderMessage": "Its story will appear here.",
+  "aboutTitle": "About & credits",
+  "aboutSubtitle": "អំពីកម្មវិធី",
+  "aboutVersion": "Version {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "Object"
+      }
+    }
+  },
+  "aboutText": "A pocket guide to Cambodian heritage: {count} cultural treasures with real photos, in English and Khmer. Free, with no ads, accounts or tracking.",
+  "@aboutText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aboutMadeBy": "Made by EanglyEn · Project on GitHub",
+  "privacyTitle": "Privacy",
+  "privacySummary": "The app collects no personal information unless you choose to sign in. Without signing in, your wishlist, progress and settings stay on your phone. If you sign in with Google, your name, email address, wishlist, learned items and best quiz score are stored in your account (Google Firebase) so they can sync; you can delete the account at any time in Settings. Photos are built into the app; the internet is used for map tiles from OpenStreetMap. Song search sends your search words to YouTube, and songs play in YouTube's own player (YouTube Terms of Service and Google Privacy Policy apply).",
+  "privacyReadFull": "Read the full privacy policy",
+  "photoCreditsTitle": "Photo credits",
+  "photoCreditsNote": "Photos from Wikimedia Commons, built into the app and used under their licences. Tap one to see its source.",
+  "librariesTitle": "Open-source libraries",
+  "librariesLicense": "All under the Apache License 2.0.",
+  "mapDataCredit": "Map data © OpenStreetMap contributors",
+  "shareFooter": "Khmer Culture Explorer · វប្បធម៌ខ្មែរ",
+  "shareItem": "Share {title}",
+  "@shareItem": {
+    "placeholders": {
+      "title": {
+        "type": "Object"
+      }
+    }
+  },
+  "openInMaps": "Open in Maps",
+  "open": "Open",
+  "learned": "Learned",
+  "markAsLearned": "Mark as learned",
+  "tileLearned": "{category} · {count} learned",
+  "@tileLearned": {
+    "placeholders": {
+      "category": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreToDiscover": "More to discover",
+  "moreToDiscoverSubtitle": "ស្វែងយល់បន្ថែម",
+  "quizTitle": "Quiz",
+  "quizSubtitle": "សំណួរ",
+  "quizTeaser": "10 questions: guess the photo, the category and the Khmer name",
+  "quizProgress": "Question {current} of {total}",
+  "@quizProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizQPhoto": "What is this?",
+  "quizQCategory": "Which category is {title} in?",
+  "@quizQCategory": {
+    "placeholders": {
+      "title": {
+        "type": "Object"
+      }
+    }
+  },
+  "quizQOtherName": "What is {title} called in Khmer?",
+  "@quizQOtherName": {
+    "placeholders": {
+      "title": {
+        "type": "Object"
+      }
+    }
+  },
+  "quizRight": "Correct!",
+  "quizWrong": "Not quite",
+  "quizNext": "Next question",
+  "quizSeeResults": "See my score",
+  "quizScore": "You got {correct} of {total} right",
+  "@quizScore": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizBest": "Your best: {score}",
+  "@quizBest": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "quizPlayAgain": "Play again",
+  "mapTitle": "Map",
+  "mapSubtitle": "{count} places · ផែនទី",
+  "@mapSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mapTeaser": "Temples, villages and places on a map of Cambodia",
+  "phrasebookTitle": "Khmer phrases",
+  "phrasebookSubtitle": "ឃ្លាភាសាខ្មែរ",
+  "phrasebookTeaser": "Say hello, thank you and more, with pronunciation",
+  "phrasebookNoVoice": "To hear the phrases, add a Khmer voice in your phone's text-to-speech settings.",
+  "phrasebookListen": "Listen: {phrase}",
+  "@phrasebookListen": {
+    "placeholders": {
+      "phrase": {
+        "type": "Object"
+      }
+    }
+  },
+  "phrasesGreetings": "Greetings",
+  "phrasesPolite": "Polite words",
+  "phrasesFoodShopping": "Food and shopping",
+  "phrasesGettingAround": "Getting around",
+  "audioListen": "Listen",
+  "audioHint": "Tap play to hear a recording",
+  "audioLoading": "Loading…",
+  "audioPlaying": "Playing",
+  "audioError": "Couldn't play the recording. Check your internet connection.",
+  "audioPlay": "Play",
+  "audioPause": "Pause",
+  "audioCredit": "Recording: {author} · {license}",
+  "@audioCredit": {
+    "placeholders": {
+      "author": {
+        "type": "Object"
+      },
+      "license": {
+        "type": "Object"
+      }
+    }
+  },
+  "songsTitle": "Khmer songs",
+  "songsSubtitle": "ចម្រៀងខ្មែរ",
+  "songsTeaser": "Search and listen to Khmer songs",
+  "songsSearchHint": "Search a song title or singer",
+  "songsIntro": "Search by song title or singer, or tap a suggestion above. Songs play from YouTube.",
+  "songsNoResults": "No songs found. Try other words.",
+  "songsNotSetUp": "Song search isn't set up in this version of the app.",
+  "songsQuotaExceeded": "Today's song searches are used up. Please try again tomorrow; searches you already made still work.",
+  "songsSearchFailed": "Couldn't search. Check your internet connection and try again.",
+  "songsFromYoutube": "Results from YouTube",
+  "songsOpenInYoutube": "YouTube",
+  "songsClosePlayer": "Close player",
+  "listenOnYoutube": "Listen on YouTube",
+  "itemCount": "{count, plural, =1{{count} item} other{{count} items}}",
+  "@itemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultCount": "{count, plural, =1{{count} result} other{{count} results}}",
+  "@resultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dayCount": "{count, plural, =1{{count} day} other{{count} days}}",
+  "@dayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shortMonths1": "JAN",
+  "shortMonths2": "FEB",
+  "shortMonths3": "MAR",
+  "shortMonths4": "APR",
+  "shortMonths5": "MAY",
+  "shortMonths6": "JUN",
+  "shortMonths7": "JUL",
+  "shortMonths8": "AUG",
+  "shortMonths9": "SEP",
+  "shortMonths10": "OCT",
+  "shortMonths11": "NOV",
+  "shortMonths12": "DEC"
+}

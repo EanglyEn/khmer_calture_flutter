@@ -1,25 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'package:khmer_calture/app/app.dart';
+import 'package:khmer_calture/app/navigation.dart';
 import 'package:khmer_calture/data/app_state.dart';
-import 'package:khmer_calture/main.dart';
-import 'package:khmer_calture/ui/navigation.dart';
 
 import 'test_support.dart';
 
-/// Shows the whole app with the test items and [prefs]. Returns its container (to read or change
-/// state) and its navigator.
-Future<(ProviderContainer, AppNavigator)> pumpApp(WidgetTester tester,
-    [Map<String, Object> prefs = const {}, Size size = const Size(412, 900), bool urlRouting = false]) async {
-  // A phone-sized screen (tests default to 800×600, which gets the tablet layout).
+Future<(ProviderContainer, AppNavigator)> pumpApp(
+  WidgetTester tester, [
+  Map<String, Object> prefs = const {},
+  Size size = const Size(412, 900),
+  bool urlRouting = false,
+]) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final app = (await tester.runAsync(() => testContainer(prefs)))!;
-  await tester.pumpWidget(UncontrolledProviderScope(
-    container: app,
-    child: KhmerCultureApp(urlRouting: urlRouting),
-  ));
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: app,
+      child: KhmerCultureApp(urlRouting: urlRouting),
+    ),
+  );
   await tester.pump();
   return (app, app.read(navigatorProvider.notifier));
 }
@@ -34,7 +38,12 @@ void main() {
 
   testWidgets('Khmer language shows Khmer labels', (tester) async {
     await pumpApp(tester, {'app_language': 'khmer'});
-    expect(find.text('ទំព័រដើម'), findsOneWidget); // "Home" tab
+    expect(find.text('ទំព័រដើម'), findsOneWidget);
+  });
+
+  testWidgets('Chinese language shows Chinese labels', (tester) async {
+    await pumpApp(tester, {'app_language': 'chinese'});
+    expect(find.text('首页'), findsOneWidget);
   });
 
   testWidgets('opening a detail and going back', (tester) async {

@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">高棉文化</string>
+    <string name="logo_description">高棉文化标志</string>
+
+    <string name="tab_home">首页</string>
+    <string name="tab_explore">探索</string>
+    <string name="tab_festivals">节日</string>
+    <string name="tab_wishlist">心愿单</string>
+
+    <string name="settings">设置</string>
+    <string name="app_style">风格</string>
+    <string name="style_angkor_classic">吴哥经典</string>
+    <string name="style_royal_silk">皇家丝绸</string>
+    <string name="style_temple_stone">寺庙石刻</string>
+    <string name="style_modern_minimal">现代简约</string>
+    <string name="style_liquid_glass">液态玻璃</string>
+    <string name="color_theme">主题颜色</string>
+    <string name="theme_khmer_gold">高棉金</string>
+    <string name="theme_silk_red">丝绸红</string>
+    <string name="theme_mekong_blue">湄公蓝</string>
+    <string name="theme_emerald_green">翡翠绿</string>
+    <string name="festival_reminders">节日提醒</string>
+    <string name="festival_reminders_description">在高棉新年、御耕节、亡人节和送水节前 3 天发送通知</string>
+    <string name="festival_reminder_title">%1$s 将在 %2$d 天后开始</string>
+    <string name="appearance">浅色或深色</string>
+    <string name="theme_mode_system">自动</string>
+    <string name="theme_mode_light">浅色</string>
+    <string name="theme_mode_dark">深色</string>
+    <string name="text_size">文字大小</string>
+    <string name="text_size_normal">标准</string>
+    <string name="text_size_large">大</string>
+    <string name="text_size_largest">更大</string>
+    <string name="account">账户</string>
+    <string name="sign_in_with_google">使用 Google 登录</string>
+    <string name="sign_in_benefit">登录后可备份心愿单、已学内容和测验成绩，换新手机时也能恢复。不登录也可以正常使用应用。</string>
+    <string name="sign_in_not_set_up">此版本的应用尚未启用登录。</string>
+    <string name="sync_on">心愿单和学习进度已与你的账户同步</string>
+    <string name="sign_out">退出登录</string>
+    <string name="delete_account">删除账户</string>
+    <string name="delete_account_title">要删除你的账户吗？</string>
+    <string name="delete_account_message">这将永久删除你的账户及其中保存的心愿单和学习进度。此手机上的数据会保留。系统会要求你再次选择 Google 账户以确认。</string>
+    <string name="account_deleted">你的账户已删除。</string>
+    <string name="account_delete_failed">账户未能删除，请重试。</string>
+    <string name="sign_in_failed">无法使用 Google 登录，请重试。</string>
+    <string name="account_error">出现问题。请检查网络连接后重试。</string>
+    <string name="items_load_error">无法加载内容。请检查网络连接后重试。</string>
+    <string name="items_retry">重试</string>
+    <string name="cancel">取消</string>
+    <string name="language">语言</string>
+    <string name="language_system">跟随系统</string>
+
+    <string name="home_title">高棉文化</string>
+    <string name="home_intro">探索 %1$d 项柬埔寨文化瑰宝，从吴哥的寺庙到宾比特乐团的音乐。</string>
+    <string name="home_search_hint">搜索寺庙、舞蹈、美食…</string>
+    <string name="featured">精选</string>
+    <string name="recently_viewed">最近浏览</string>
+    <string name="explore_by_category">按类别探索</string>
+    <string name="next_festival">下一个节日</string>
+    <string name="all_festivals">全部节日</string>
+    <string name="did_you_know">你知道吗？</string>
+    <string name="fact_from">出自：%1$s →</string>
+    <plurals name="item_count">
+        <item quantity="other">%d 项</item>
+    </plurals>
+
+    <string name="explore_title">探索</string>
+    <string name="explore_search_hint">搜索寺庙、美食、地点…</string>
+    <string name="clear_search">清除搜索</string>
+    <string name="filter_all">全部</string>
+    <string name="any_era">任意时代</string>
+    <string name="clear">清除</string>
+    <string name="nothing_found">未找到结果</string>
+    <string name="nothing_found_message">没有符合搜索和筛选条件的内容。请换个关键词，或清除筛选条件。</string>
+    <string name="clear_filters">清除筛选</string>
+    <plurals name="result_count">
+        <item quantity="other">%d 个结果</item>
+    </plurals>
+
+    <string name="era_pre_angkorian">前吴哥时期</string>
+    <string name="era_angkorian">吴哥时期</string>
+    <string name="era_post_angkorian">后吴哥时期</string>
+    <string name="era_modern">现代</string>
+
+    <string name="category_short_architecture">寺庙</string>
+    <string name="category_short_dance">舞蹈</string>
+    <string name="category_short_fine_arts">工艺美术</string>
+    <string name="category_short_clothing">服饰</string>
+    <string name="category_short_festivals">节日</string>
+    <string name="category_short_cuisine">美食</string>
+    <string name="category_short_instruments">音乐</string>
+    <string name="category_short_martial_arts">武术</string>
+    <string name="category_short_literature">文学</string>
+    <string name="category_short_beliefs">习俗</string>
+
+    <string name="festivals_title">节日</string>
+    <string name="festivals_intro">柬埔寨一年中的庆典，按时间先后排列。</string>
+    <string name="season_all">全部季节</string>
+    <string name="season_dry">旱季（11月–4月）</string>
+    <string name="season_monsoon">雨季（5月–10月）</string>
+    <string name="season_lunar">农历</string>
+    <string name="coming_up_next">即将到来</string>
+    <string name="lunar">农历</string>
+    <string name="no_festivals_title">这个季节没有节日</string>
+    <string name="no_festivals_message">试试其他季节，或显示全部节日。</string>
+    <string name="show_all">显示全部</string>
+    <plurals name="day_count">
+        <item quantity="other">%d 天</item>
+    </plurals>
+    <string-array name="short_months">
+        <item>1月</item><item>2月</item><item>3月</item><item>4月</item>
+        <item>5月</item><item>6月</item><item>7月</item><item>8月</item>
+        <item>9月</item><item>10月</item><item>11月</item><item>12月</item>
+    </string-array>
+
+    <string name="wishlist_title">心愿单</string>
+    <string name="wishlist_empty_title">你的心愿单是空的</string>
+    <string name="wishlist_empty_message">点按任意寺庙、舞蹈、美食或节日上的爱心，即可加入心愿单。</string>
+    <string name="start_exploring">开始探索</string>
+    <string name="remove_named_from_wishlist">从心愿单中移除 %1$s</string>
+
+    <string name="back">返回</string>
+    <string name="go_back">返回</string>
+    <string name="add_to_wishlist">加入心愿单</string>
+    <string name="remove_from_wishlist">从心愿单中移除</string>
+    <string name="item_not_found">未找到该内容</string>
+    <string name="item_not_found_message">该内容已不再提供。</string>
+    <string name="photo_credit">照片：%1$s · %2$s · 维基共享资源</string>
+    <string name="open_photo_source">打开照片来源</string>
+    <string name="fact_era">时代</string>
+    <string name="fact_where">地点</string>
+    <string name="fact_category">类别</string>
+    <string name="fact_unesco">联合国教科文组织</string>
+    <string name="overview">概述</string>
+    <string name="why_it_matters">文化意义</string>
+    <string name="related_topics">相关主题</string>
+    <string name="more_like_this">更多类似内容</string>
+
+    <string name="about_architecture">建筑</string>
+    <string name="built_by">建造者</string>
+    <string name="style">风格</string>
+    <string name="construction">建造方式</string>
+    <string name="key_features">主要特点</string>
+    <string name="about_dance">关于舞蹈</string>
+    <string name="dance_type">类型</string>
+    <string name="costume">服装</string>
+    <string name="hand_gestures">手势</string>
+    <string name="hand_gestures_value">%1$d 种规范手势（kbach）</string>
+    <string name="key_performances">代表性演出</string>
+    <string name="about_craft">关于工艺</string>
+    <string name="medium">材质</string>
+    <string name="origin">起源</string>
+    <string name="how_its_made">制作方法</string>
+    <string name="about_garment">关于服饰</string>
+    <string name="garment">服饰</string>
+    <string name="material">面料</string>
+    <string name="when_worn">穿着场合</string>
+    <string name="worn_by">穿着者</string>
+    <string name="about_festival">庆祝时间与方式</string>
+    <string name="date">日期</string>
+    <string name="duration">持续时间</string>
+    <string name="traditions">传统</string>
+    <string name="activities">活动</string>
+    <string name="about_dish">关于菜肴</string>
+    <string name="flavour">风味</string>
+    <string name="spice_level">辣度</string>
+    <string name="key_ingredients">主要食材</string>
+    <string name="about_instrument">关于乐器</string>
+    <string name="about_martial_art">关于武术</string>
+    <string name="discipline">类型</string>
+    <string name="techniques">技法</string>
+    <string name="about_literature">关于作品</string>
+    <string name="literary_form">体裁</string>
+    <string name="written_in">成书年代</string>
+    <string name="notable_works">代表作品</string>
+    <string name="about_custom">关于习俗</string>
+    <string name="practice_type">习俗类型</string>
+    <string name="when_practiced">时间</string>
+    <string name="meaning">含义</string>
+    <string name="how_its_done">进行方式</string>
+    <string name="instrument_family">乐器类别</string>
+    <string name="ensemble">乐团</string>
+    <string name="how_played">演奏方式</string>
+    <string name="made_from">制作材料</string>
+
+    <string name="detail_placeholder_title">选择一项内容开始探索</string>
+    <string name="detail_placeholder_message">它的故事将显示在这里。</string>
+
+    <string name="about_title">关于与致谢</string>
+    <string name="about_version">版本 %1$s</string>
+    <string name="about_text">柬埔寨文化遗产口袋指南：%1$d 项文化瑰宝，配有实拍照片，支持英语、高棉语和中文。免费，无广告、无需账户、无追踪。</string>
+    <string name="about_made_by">由 EanglyEn 制作 · GitHub 项目</string>
+    <string name="privacy_title">隐私</string>
+    <string name="privacy_summary">除非你选择登录，否则本应用不会收集任何个人信息。不登录时，你的心愿单、学习进度和设置只保存在手机上。如果使用 Google 登录，你的姓名、电子邮件地址、心愿单、已学内容和最佳测验成绩会保存在你的账户（Google Firebase）中以便同步；你可以随时在设置中删除账户。照片内置于应用中；地图图块通过网络从 OpenStreetMap 获取。歌曲搜索会将你的搜索词发送给 YouTube，歌曲在 YouTube 自己的播放器中播放（适用 YouTube 服务条款和 Google 隐私权政策）。</string>
+    <string name="privacy_read_full">阅读完整隐私政策</string>
+    <string name="photo_credits_title">照片来源</string>
+    <string name="photo_credits_note">照片来自维基共享资源，内置于应用中，并按其许可协议使用。点按照片可查看来源。</string>
+    <string name="libraries_title">开源库</string>
+    <string name="libraries_license">均采用 Apache License 2.0 许可。</string>
+    <string name="map_data_credit">地图数据 © OpenStreetMap 贡献者</string>
+
+    <string name="share_footer">高棉文化探索 · វប្បធម៌ខ្មែរ</string>
+    <string name="share_item">分享 %1$s</string>
+    <string name="open_in_maps">在地图中打开</string>
+    <string name="open">打开</string>
+    <string name="learned">已学</string>
+    <string name="mark_as_learned">标记为已学</string>
+    <string name="tile_learned">%1$s · 已学 %2$d 项</string>
+
+    <string name="more_to_discover">更多发现</string>
+
+    <string name="quiz_title">测验</string>
+    <string name="quiz_teaser">10 道题：看图猜名称、猜类别、猜高棉语名称</string>
+    <string name="quiz_progress">第 %1$d 题，共 %2$d 题</string>
+    <string name="quiz_q_photo">这是什么？</string>
+    <string name="quiz_q_category">%1$s 属于哪个类别？</string>
+    <string name="quiz_q_other_name">%1$s 的高棉语名称是什么？</string>
+    <string name="quiz_right">答对了！</string>
+    <string name="quiz_wrong">不太对</string>
+    <string name="quiz_next">下一题</string>
+    <string name="quiz_see_results">查看得分</string>
+    <string name="quiz_score">你答对了 %1$d 题，共 %2$d 题</string>
+    <string name="quiz_best">最佳成绩：%1$d</string>
+    <string name="quiz_play_again">再玩一次</string>
+
+    <string name="map_title">地图</string>
+    <string name="map_teaser">在柬埔寨地图上查看寺庙、村庄和各地名胜</string>
+
+    <string name="phrasebook_title">高棉语常用语</string>
+    <string name="phrasebook_teaser">学说你好、谢谢等，附发音</string>
+    <string name="phrasebook_no_voice">如需收听这些短语，请在手机的文字转语音设置中添加高棉语语音。</string>
+    <string name="phrasebook_listen">收听：%1$s</string>
+    <string name="phrases_greetings">问候</string>
+    <string name="phrases_polite">礼貌用语</string>
+    <string name="phrases_food_shopping">饮食与购物</string>
+    <string name="phrases_getting_around">出行</string>
+
+    <string name="audio_listen">收听</string>
+    <string name="audio_hint">点按播放即可收听录音</string>
+    <string name="audio_loading">正在加载…</string>
+    <string name="audio_playing">正在播放</string>
+    <string name="audio_error">无法播放录音。请检查网络连接。</string>
+    <string name="audio_play">播放</string>
+    <string name="audio_pause">暂停</string>
+    <string name="audio_credit">录音：%1$s · %2$s</string>
+    <string name="songs_title">高棉歌曲</string>
+    <string name="songs_teaser">搜索并收听高棉歌曲</string>
+    <string name="songs_search_hint">搜索歌名或歌手</string>
+    <string name="songs_intro">按歌名或歌手搜索，或点按上方的推荐。歌曲来自 YouTube。</string>
+    <string name="songs_no_results">未找到歌曲，请换个关键词。</string>
+    <string name="songs_not_set_up">此版本的应用尚未启用歌曲搜索。</string>
+    <string name="songs_quota_exceeded">今天的歌曲搜索次数已用完，请明天再试；已搜索过的内容仍可使用。</string>
+    <string name="songs_search_failed">无法搜索。请检查网络连接后重试。</string>
+    <string name="songs_from_youtube">来自 YouTube 的结果</string>
+    <string name="songs_open_in_youtube">YouTube</string>
+    <string name="songs_close_player">关闭播放器</string>
+    <string name="listen_on_youtube">在 YouTube 上收听</string>
+</resources>

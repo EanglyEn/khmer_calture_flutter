@@ -1,15 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:khmer_calture/data/models.dart';
+import 'package:khmer_calture/data/providers.dart';
+import 'package:khmer_calture/data/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'models.dart';
-import 'providers.dart';
-
-/// All items, plus everything the user saves on the device: wishlist, recently viewed, learned
-/// items, best quiz score and the Settings choices.
-///
-/// Read it with `ref.watch(appStateProvider)`; change it through
-/// `ref.read(appStateProvider.notifier)`, which also saves the change.
 @immutable
 class AppState {
   const AppState({
@@ -26,20 +21,19 @@ class AppState {
     this.bestQuizScore = 0,
   });
 
-  /// The saved choices from [prefs], with [items].
   factory AppState.fromPrefs(List<CulturalItem> items, SharedPreferences prefs) => AppState(
-        items: items,
-        colorTheme: enumFromStored(ColorTheme.values, prefs.getString(PrefKey.colorTheme.key), ColorTheme.khmerGold),
-        appStyle: enumFromStored(AppStyle.values, prefs.getString(PrefKey.appStyle.key), AppStyle.angkorClassic),
-        themeMode: enumFromStored(ThemeModeSetting.values, prefs.getString(PrefKey.themeMode.key), ThemeModeSetting.system),
-        textSize: enumFromStored(TextSizeSetting.values, prefs.getString(PrefKey.textSize.key), TextSizeSetting.normal),
-        language: enumFromStored(AppLanguage.values, prefs.getString(PrefKey.language.key), AppLanguage.system),
-        festivalReminders: prefs.getBool(PrefKey.reminders.key) ?? false,
-        wishlistIds: (prefs.getStringList(PrefKey.wishlist.key) ?? const []).toSet(),
-        learnedIds: (prefs.getStringList(PrefKey.learned.key) ?? const []).toSet(),
-        recentIds: prefs.getStringList(PrefKey.recent.key) ?? const [],
-        bestQuizScore: prefs.getInt(PrefKey.bestQuiz.key) ?? 0,
-      );
+    items: items,
+    colorTheme: enumFromStored(ColorTheme.values, prefs.getString(PrefKey.colorTheme.key), ColorTheme.khmerGold),
+    appStyle: enumFromStored(AppStyle.values, prefs.getString(PrefKey.appStyle.key), AppStyle.angkorClassic),
+    themeMode: enumFromStored(ThemeModeSetting.values, prefs.getString(PrefKey.themeMode.key), ThemeModeSetting.system),
+    textSize: enumFromStored(TextSizeSetting.values, prefs.getString(PrefKey.textSize.key), TextSizeSetting.normal),
+    language: enumFromStored(AppLanguage.values, prefs.getString(PrefKey.language.key), AppLanguage.system),
+    festivalReminders: prefs.getBool(PrefKey.reminders.key) ?? false,
+    wishlistIds: (prefs.getStringList(PrefKey.wishlist.key) ?? const []).toSet(),
+    learnedIds: (prefs.getStringList(PrefKey.learned.key) ?? const []).toSet(),
+    recentIds: prefs.getStringList(PrefKey.recent.key) ?? const [],
+    bestQuizScore: prefs.getInt(PrefKey.bestQuiz.key) ?? 0,
+  );
 
   final List<CulturalItem> items;
   final ColorTheme colorTheme;
@@ -63,7 +57,6 @@ class AppState {
     return null;
   }
 
-  /// "Recently viewed" after viewing [id]: it moves to the front, keeping at most [maxRecent].
   static List<String> updatedRecent(List<String> current, String id) =>
       [id, ...current.where((e) => e != id)].take(maxRecent).toList();
 
@@ -78,25 +71,23 @@ class AppState {
     Set<String>? learnedIds,
     List<String>? recentIds,
     int? bestQuizScore,
-  }) =>
-      AppState(
-        items: items,
-        colorTheme: colorTheme ?? this.colorTheme,
-        appStyle: appStyle ?? this.appStyle,
-        themeMode: themeMode ?? this.themeMode,
-        textSize: textSize ?? this.textSize,
-        language: language ?? this.language,
-        festivalReminders: festivalReminders ?? this.festivalReminders,
-        wishlistIds: wishlistIds ?? this.wishlistIds,
-        learnedIds: learnedIds ?? this.learnedIds,
-        recentIds: recentIds ?? this.recentIds,
-        bestQuizScore: bestQuizScore ?? this.bestQuizScore,
-      );
+  }) => AppState(
+    items: items,
+    colorTheme: colorTheme ?? this.colorTheme,
+    appStyle: appStyle ?? this.appStyle,
+    themeMode: themeMode ?? this.themeMode,
+    textSize: textSize ?? this.textSize,
+    language: language ?? this.language,
+    festivalReminders: festivalReminders ?? this.festivalReminders,
+    wishlistIds: wishlistIds ?? this.wishlistIds,
+    learnedIds: learnedIds ?? this.learnedIds,
+    recentIds: recentIds ?? this.recentIds,
+    bestQuizScore: bestQuizScore ?? this.bestQuizScore,
+  );
 }
 
 final appStateProvider = NotifierProvider<AppStateNotifier, AppState>(AppStateNotifier.new);
 
-/// Changes [AppState] and saves each change to the device.
 class AppStateNotifier extends Notifier<AppState> {
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
 
@@ -145,7 +136,6 @@ class AppStateNotifier extends Notifier<AppState> {
     _prefs.setStringList(PrefKey.learned.key, ids.toList());
   }
 
-  /// Moves [id] to the front of "Recently viewed".
   void markViewed(String id) {
     final next = AppState.updatedRecent(state.recentIds, id);
     if (listEquals(next, state.recentIds)) return;
@@ -153,19 +143,15 @@ class AppStateNotifier extends Notifier<AppState> {
     _prefs.setStringList(PrefKey.recent.key, next);
   }
 
-  /// Saves [score] if it beats the best so far.
   void recordQuizScore(int score) {
     if (score <= state.bestQuizScore) return;
     state = state.copyWith(bestQuizScore: score);
     _prefs.setInt(PrefKey.bestQuiz.key, score);
   }
 
-  static Set<String> _toggled(Set<String> ids, String id) =>
-      ids.contains(id) ? ({...ids}..remove(id)) : {...ids, id};
+  static Set<String> _toggled(Set<String> ids, String id) => ids.contains(id) ? ({...ids}..remove(id)) : {...ids, id};
 }
 
-/// Where each saved choice is kept on the device: the same names as the Android app's
-/// DataStore keys.
 enum PrefKey {
   colorTheme('color_theme'),
   appStyle('app_style'),
@@ -180,6 +166,5 @@ enum PrefKey {
 
   const PrefKey(this.key);
 
-  /// The name it is saved under.
   final String key;
 }
