@@ -3,8 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:khmer_calture/core/theme/theme.dart';
 
-/// Top colour of the app background (a hint of the colour theme, or plain surface for the
-/// minimal style); Home's photo header fades into it.
 Color backgroundTopColor(BuildContext context) {
   final scheme = Theme.of(context).colorScheme;
   if (KhmerTheme.of(context).style.background == BackgroundArt.plain) return scheme.surface;
@@ -12,13 +10,8 @@ Color backgroundTopColor(BuildContext context) {
   return Color.lerp(scheme.surface, scheme.primaryContainer, dark ? 0.3 : 0.45)!;
 }
 
-/// The app-wide background for the current style: a soft gradient from a hint of the colour
-/// theme to the surface colour, two soft glows, and a faint repeating pattern (flower lattice,
-/// silk weave or carved stone). The plain style is one calm colour. It doesn't scroll.
 class KhmerBackground extends StatelessWidget {
   const KhmerBackground({super.key, this.art});
-
-  /// Overrides the current style's art (for the style previews in Settings).
   final BackgroundArt? art;
 
   @override
